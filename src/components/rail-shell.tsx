@@ -172,6 +172,7 @@ const RUNNERS: { name: RunnerName; src: string }[] = [
   { name: "ABPETH", src: "/brand/abpeth.jpg" },
   { name: "JOKERSMUTANT", src: "/brand/jokersmutant.jpg" },
   { name: "ELIEN", src: "/brand/elien.jpg" },
+  { name: "XMASAPECAT", src: "/brand/xmasapecat.jpg" },
 ];
 const KIDS_SPEEDS = [
   { id: "1", label: "1×", mult: 1 },
@@ -1292,6 +1293,7 @@ export function RailShell() {
         { name: "ABPETH" as const, seconds: 0 },
         { name: "JOKERSMUTANT" as const, seconds: 0 },
         { name: "ELIEN" as const, seconds: 0 },
+        { name: "XMASAPECAT" as const, seconds: 0 },
       ],
     };
     void (async () => getStats({ data: { token } }))()
@@ -1975,7 +1977,7 @@ export function RailShell() {
   }, [hud.runner]);
 
   function runnerOpen(name: RunnerName) {
-    if (name === "APECAT" || name === "BOGGY" || name === "GIMBO") return true;
+    if (name === "APECAT" || name === "BOGGY" || name === "GIMBO" || name === "XMASAPECAT") return true;
     if (name === "PINKY") return pinkyUnlocked;
     if (name === "KOKO") return kokoUnlocked;
     if (name === "SPOOKY") return spookyUnlocked;

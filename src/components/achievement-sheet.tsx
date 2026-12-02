@@ -20,6 +20,7 @@ function crewLine(tally: Tally, unlocked: UnlockFlags) {
     `${runnerLabel("APECAT")} ${tally.rides.APECAT}`,
     `${runnerLabel("BOGGY")} ${tally.rides.BOGGY}`,
     `${runnerLabel("GIMBO")} ${tally.rides.GIMBO}`,
+    `${runnerLabel("XMASAPECAT")} ${tally.rides.XMASAPECAT}`,
   ];
   if (unlocked.pinky) parts.push(`${runnerLabel("PINKY")} ${tally.rides.PINKY}`);
   if (unlocked.koko) parts.push(`${runnerLabel("KOKO")} ${tally.rides.KOKO}`);

@@ -212,7 +212,8 @@ type RunnerId =
   | "three69"
   | "abpeth"
   | "jokersmutant"
-  | "elien";
+  | "elien"
+  | "xmasapecat";
 
 function meshyRunner(id: RunnerId) {
   return (
@@ -264,7 +265,8 @@ function meshyRunner(id: RunnerId) {
     id === "three69" ||
     id === "abpeth" ||
     id === "jokersmutant" ||
-    id === "elien"
+    id === "elien" ||
+    id === "xmasapecat"
   );
 }
 
@@ -968,7 +970,7 @@ class RailWorld {
           ? 0.84
           : spec.id === "goldfinger" || spec.id === "slimshady" || spec.id === "lilredmercy"
             ? 0.77
-            : spec.id === "abpeth" || spec.id === "elien"
+            : spec.id === "abpeth" || spec.id === "elien" || spec.id === "xmasapecat"
               ? 0.7
               : meshyRunner(spec.id)
               ? 1.3
@@ -1085,6 +1087,7 @@ class RailWorld {
       { id: "abpeth", name: "ABPETH", url: "/models/abpeth.glb" },
       { id: "jokersmutant", name: "JOKERSMUTANT", url: "/models/jokersmutant.glb" },
       { id: "elien", name: "ELIEN", url: "/models/elien.glb" },
+      { id: "xmasapecat", name: "XMASAPECAT", url: "/models/xmasapecat.glb" },
     ];
     for (const spec of [...starters, ...rest]) this.runnerSpecs.set(spec.id, spec);
     for (const spec of starters) this.loadRunnerGltf(spec, this.runnerLoader, true);
@@ -2508,6 +2511,7 @@ class RailWorld {
     if (name === "ABPETH") return "abpeth";
     if (name === "JOKERSMUTANT") return "jokersmutant";
     if (name === "ELIEN") return "elien";
+    if (name === "XMASAPECAT") return "xmasapecat";
     return "gimbo";
   }
 

@@ -391,6 +391,7 @@ function cleanRunner(raw: string | undefined) {
   if (raw === "ABPETH") return "ABPETH";
   if (raw === "JOKERSMUTANT") return "JOKERSMUTANT";
   if (raw === "ELIEN") return "ELIEN";
+  if (raw === "XMASAPECAT") return "XMASAPECAT";
   return "APECAT";
 }
 
@@ -398,7 +399,7 @@ function cleanSeconds(raw: unknown) {
   return Math.max(0, Math.min(21_600, Math.floor(Number(raw) || 0)));
 }
 
-const RUNNER_ORDER = ["APECAT", "BOGGY", "GIMBO", "PINKY", "KOKO", "SPOOKY", "RAMDAWG", "OTTER", "FIGGE", "THEHODLR", "AFTERAPE", "DEADBEAVER", "QUIT", "DUPES", "BOGGYBOND", "GIGATRON", "GIMBOPOPE", "GOLDFINGER", "BEEPLE", "SAINT", "DIBS", "SLIMSHADY", "LILREDMERCY", "BLACKNICHOLSON", "GRIMYFRANKIE", "DPUCK", "RYOSHIPAIN", "JAFBOT", "J4VAN", "LAMPSETERNAL", "CHRIS", "BOGGYMOSIAC", "BOGGYCLAUS", "BLACKBULL", "SOLTRAIN", "DIPPY", "CZ", "GMA", "GMAMUTANT", "SAMMI", "RAF", "RARA", "ADAMWEITSMAN", "DIIIRK", "NINA", "JOKEROLYKOS", "AIOGYTTTV", "SQUIDDY", "THREE69", "ABPETH", "JOKERSMUTANT", "ELIEN"] as const;
+const RUNNER_ORDER = ["APECAT", "BOGGY", "GIMBO", "PINKY", "KOKO", "SPOOKY", "RAMDAWG", "OTTER", "FIGGE", "THEHODLR", "AFTERAPE", "DEADBEAVER", "QUIT", "DUPES", "BOGGYBOND", "GIGATRON", "GIMBOPOPE", "GOLDFINGER", "BEEPLE", "SAINT", "DIBS", "SLIMSHADY", "LILREDMERCY", "BLACKNICHOLSON", "GRIMYFRANKIE", "DPUCK", "RYOSHIPAIN", "JAFBOT", "J4VAN", "LAMPSETERNAL", "CHRIS", "BOGGYMOSIAC", "BOGGYCLAUS", "BLACKBULL", "SOLTRAIN", "DIPPY", "CZ", "GMA", "GMAMUTANT", "SAMMI", "RAF", "RARA", "ADAMWEITSMAN", "DIIIRK", "NINA", "JOKEROLYKOS", "AIOGYTTTV", "SQUIDDY", "THREE69", "ABPETH", "JOKERSMUTANT", "ELIEN", "XMASAPECAT"] as const;
 
 export type PlaySlice = {
   seconds: number;
@@ -913,6 +914,7 @@ async function playTally(personKey: string, start: string, end: string): Promise
     abpeth: number;
     jokersmutant: number;
     elien: number;
+    xmasapecat: number;
   }>`
     select count(*)::int as runs,
            coalesce(sum(coins), 0)::int as coins,
@@ -973,7 +975,8 @@ async function playTally(personKey: string, start: string, end: string): Promise
            coalesce(sum(case when runner = 'THREE69' then 1 else 0 end), 0)::int as three69,
            coalesce(sum(case when runner = 'ABPETH' then 1 else 0 end), 0)::int as abpeth,
            coalesce(sum(case when runner = 'JOKERSMUTANT' then 1 else 0 end), 0)::int as jokersmutant,
-           coalesce(sum(case when runner = 'ELIEN' then 1 else 0 end), 0)::int as elien
+           coalesce(sum(case when runner = 'ELIEN' then 1 else 0 end), 0)::int as elien,
+           coalesce(sum(case when runner = 'XMASAPECAT' then 1 else 0 end), 0)::int as xmasapecat
     from rail_play
     where person_key = ${personKey}
       and created_at >= ${start}::timestamptz
@@ -1046,6 +1049,7 @@ async function playTally(personKey: string, start: string, end: string): Promise
     ABPETH: Number(row.abpeth) || 0,
     JOKERSMUTANT: Number(row.jokersmutant) || 0,
     ELIEN: Number(row.elien) || 0,
+    XMASAPECAT: Number(row.xmasapecat) || 0,
   };
   return tally;
 }

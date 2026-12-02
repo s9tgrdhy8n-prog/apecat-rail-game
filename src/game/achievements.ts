@@ -321,7 +321,7 @@ export const GOALS: Goal[] = [
     id: "week-crew",
     period: "weekly",
     title: "The whole crew",
-    detail: "Finish 30 runs as Ape Cat, 30 as BOGGY, and 30 as GIMBO. Other unlockable runners count after you unlock them.",
+    detail: "Finish 30 runs as Ape Cat, 30 as BOGGY, 30 as GIMBO, and 30 as Christmas Ape Cat. Other unlockable runners count after you unlock them.",
     skulls: 15,
     target: 30,
     read: (tally) =>
@@ -442,7 +442,7 @@ export type UnlockFlags = {
 
 /** Lowest finished-run count across the crew. Paid runners join after unlock. */
 export function crewProgress(tally: Tally, unlocked: UnlockFlags) {
-  const counts = [tally.rides.APECAT, tally.rides.BOGGY, tally.rides.GIMBO];
+  const counts = [tally.rides.APECAT, tally.rides.BOGGY, tally.rides.GIMBO, tally.rides.XMASAPECAT];
   if (unlocked.pinky) counts.push(tally.rides.PINKY);
   if (unlocked.koko) counts.push(tally.rides.KOKO);
   if (unlocked.spooky) counts.push(tally.rides.SPOOKY);
@@ -496,7 +496,7 @@ export function crewProgress(tally: Tally, unlocked: UnlockFlags) {
 }
 
 export function crewDetail(unlocked: UnlockFlags) {
-  const bits = ["30 as Ape Cat", "30 as BOGGY", "30 as GIMBO"];
+  const bits = ["30 as Ape Cat", "30 as BOGGY", "30 as GIMBO", "30 as Christmas Ape Cat"];
   if (unlocked.pinky) bits.push(`30 as ${runnerLabel("PINKY")}`);
   if (unlocked.koko) bits.push(`30 as ${runnerLabel("KOKO")}`);
   if (unlocked.spooky) bits.push(`30 as ${runnerLabel("SPOOKY")}`);
@@ -618,6 +618,7 @@ export function emptyTally(): Tally {
       ABPETH: 0,
       JOKERSMUTANT: 0,
       ELIEN: 0,
+      XMASAPECAT: 0,
     },
   };
 }
@@ -754,7 +755,8 @@ function tallyFrom(raw: unknown): Tally {
           name === "THREE69" ||
           name === "ABPETH" ||
           name === "JOKERSMUTANT" ||
-          name === "ELIEN",
+          name === "ELIEN" ||
+          name === "XMASAPECAT",
       )
     : [];
   return {
@@ -825,6 +827,7 @@ function tallyFrom(raw: unknown): Tally {
       ABPETH: num(row.rides?.ABPETH),
       JOKERSMUTANT: num(row.rides?.JOKERSMUTANT),
       ELIEN: num(row.rides?.ELIEN),
+      XMASAPECAT: num(row.rides?.XMASAPECAT),
     },
   };
 }

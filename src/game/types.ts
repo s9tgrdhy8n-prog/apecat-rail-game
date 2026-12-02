@@ -65,7 +65,8 @@ export type RunnerName =
   | "THREE69"
   | "ABPETH"
   | "JOKERSMUTANT"
-  | "ELIEN";
+  | "ELIEN"
+  | "XMASAPECAT";
 
 export type Hud = {
   phase: Phase;
