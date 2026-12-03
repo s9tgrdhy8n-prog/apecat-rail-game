@@ -213,7 +213,8 @@ type RunnerId =
   | "abpeth"
   | "jokersmutant"
   | "elien"
-  | "xmasapecat";
+  | "xmasapecat"
+  | "pointfarmcap";
 
 function meshyRunner(id: RunnerId) {
   return (
@@ -266,7 +267,8 @@ function meshyRunner(id: RunnerId) {
     id === "abpeth" ||
     id === "jokersmutant" ||
     id === "elien" ||
-    id === "xmasapecat"
+    id === "xmasapecat" ||
+    id === "pointfarmcap"
   );
 }
 
@@ -380,6 +382,7 @@ class RailWorld {
   private abpethUnlocked = false;
   private jokersmutantUnlocked = false;
   private elienUnlocked = false;
+  private pointfarmcapUnlocked = false;
   private kidsOn = false;
   private kidsDodge = false;
   private kidsMult = 1;
@@ -719,6 +722,9 @@ class RailWorld {
       },
       setElienUnlocked: (unlocked) => {
         this.elienUnlocked = unlocked;
+      },
+      setPointfarmcapUnlocked: (unlocked) => {
+        this.pointfarmcapUnlocked = unlocked;
       },
       pause: () => this.freeze(),
       resume: () => this.beginCountdown(),
@@ -1088,6 +1094,7 @@ class RailWorld {
       { id: "jokersmutant", name: "JOKERSMUTANT", url: "/models/jokersmutant.glb" },
       { id: "elien", name: "ELIEN", url: "/models/elien.glb" },
       { id: "xmasapecat", name: "XMASAPECAT", url: "/models/xmasapecat.glb" },
+      { id: "pointfarmcap", name: "POINTFARMCAP", url: "/models/pointfarmcap.glb" },
     ];
     for (const spec of [...starters, ...rest]) this.runnerSpecs.set(spec.id, spec);
     for (const spec of starters) this.loadRunnerGltf(spec, this.runnerLoader, true);
@@ -1287,6 +1294,7 @@ class RailWorld {
     if (name === "ABPETH") return !this.abpethUnlocked;
     if (name === "JOKERSMUTANT") return !this.jokersmutantUnlocked;
     if (name === "ELIEN") return !this.elienUnlocked;
+    if (name === "POINTFARMCAP") return !this.pointfarmcapUnlocked;
     return false;
   }
 
@@ -2512,6 +2520,7 @@ class RailWorld {
     if (name === "JOKERSMUTANT") return "jokersmutant";
     if (name === "ELIEN") return "elien";
     if (name === "XMASAPECAT") return "xmasapecat";
+    if (name === "POINTFARMCAP") return "pointfarmcap";
     return "gimbo";
   }
 

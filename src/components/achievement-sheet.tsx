@@ -71,6 +71,7 @@ function crewLine(tally: Tally, unlocked: UnlockFlags) {
   if (unlocked.abpeth) parts.push(`${runnerLabel("ABPETH")} ${tally.rides.ABPETH}`);
   if (unlocked.jokersmutant) parts.push(`${runnerLabel("JOKERSMUTANT")} ${tally.rides.JOKERSMUTANT}`);
   if (unlocked.elien) parts.push(`${runnerLabel("ELIEN")} ${tally.rides.ELIEN}`);
+  if (unlocked.pointfarmcap) parts.push(`${runnerLabel("POINTFARMCAP")} ${tally.rides.POINTFARMCAP}`);
   return ` · ${parts.join(" · ")}`;
 }
 
@@ -177,6 +178,7 @@ export function AchievementSheet({
     abpeth: save.abpeth,
     jokersmutant: save.jokersmutant,
     elien: save.elien,
+    pointfarmcap: save.pointfarmcap,
   };
   const daily = GOALS.filter((goal) => goal.period === "daily");
   const weekly = GOALS.filter((goal) => goal.period === "weekly");

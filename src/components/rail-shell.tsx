@@ -45,6 +45,7 @@ import {
   ABPETH_COST,
   JOKERSMUTANT_COST,
   ELIEN_COST,
+  POINTFARMCAP_COST,
   GOALS,
   KOKO_COST,
   OTTER_COST,
@@ -173,6 +174,7 @@ const RUNNERS: { name: RunnerName; src: string }[] = [
   { name: "JOKERSMUTANT", src: "/brand/jokersmutant.jpg" },
   { name: "ELIEN", src: "/brand/elien.jpg" },
   { name: "XMASAPECAT", src: "/brand/xmasapecat.jpg" },
+  { name: "POINTFARMCAP", src: "/brand/pointfarmcap.jpg" },
 ];
 const KIDS_SPEEDS = [
   { id: "1", label: "1×", mult: 1 },
@@ -322,6 +324,7 @@ export function RailShell() {
   const [abpethUnlocked, setAbpethUnlocked] = useState(false);
   const [jokersmutantUnlocked, setJokersmutantUnlocked] = useState(false);
   const [elienUnlocked, setElienUnlocked] = useState(false);
+  const [pointfarmcapUnlocked, setPointfarmcapUnlocked] = useState(false);
   const [stats, setStats] = useState<RailStats | null>(null);
   const [nameDraft, setNameDraft] = useState("");
   const [password, setPassword] = useState("");
@@ -394,6 +397,7 @@ export function RailShell() {
   const abpethRef = useRef(false);
   const jokersmutantRef = useRef(false);
   const elienRef = useRef(false);
+  const pointfarmcapRef = useRef(false);
   const settle = useRef<Promise<unknown>>(Promise.resolve());
   const arming = useRef(false);
   const practiceRef = useRef(false);
@@ -580,6 +584,9 @@ export function RailShell() {
     setElienUnlocked(save.elien);
     elienRef.current = save.elien;
     apiRef.current?.setElienUnlocked(save.elien);
+    setPointfarmcapUnlocked(save.pointfarmcap);
+    pointfarmcapRef.current = save.pointfarmcap;
+    apiRef.current?.setPointfarmcapUnlocked(save.pointfarmcap);
     if (typeof res.fill === "number") setPickupFill(Math.max(0, Math.min(99, Math.floor(res.fill))));
     if (runSerial > 0) {
       const live = hudRef.current;
@@ -690,6 +697,8 @@ export function RailShell() {
     jokersmutantRef.current = false;
     setElienUnlocked(false);
     elienRef.current = false;
+    setPointfarmcapUnlocked(false);
+    pointfarmcapRef.current = false;
     void syncDiamonds({ data: { token: next } })
       .then((res) => {
         if (!res.daily) return;
@@ -945,6 +954,11 @@ export function RailShell() {
   }, [elienUnlocked, hud.phase]);
 
   useEffect(() => {
+    pointfarmcapRef.current = pointfarmcapUnlocked;
+    apiRef.current?.setPointfarmcapUnlocked(pointfarmcapUnlocked);
+  }, [pointfarmcapUnlocked, hud.phase]);
+
+  useEffect(() => {
     if (hud.phase === "run") setJustEarned([]);
   }, [hud.phase]);
 
@@ -1081,7 +1095,8 @@ export function RailShell() {
       (hudRef.current.runner === "THREE69" && !three69Ref.current) ||
       (hudRef.current.runner === "ABPETH" && !abpethRef.current) ||
       (hudRef.current.runner === "JOKERSMUTANT" && !jokersmutantRef.current) ||
-      (hudRef.current.runner === "ELIEN" && !elienRef.current)
+      (hudRef.current.runner === "ELIEN" && !elienRef.current) ||
+      (hudRef.current.runner === "POINTFARMCAP" && !pointfarmcapRef.current)
     ) {
       apiRef.current?.start();
       return;
@@ -1294,6 +1309,7 @@ export function RailShell() {
         { name: "JOKERSMUTANT" as const, seconds: 0 },
         { name: "ELIEN" as const, seconds: 0 },
         { name: "XMASAPECAT" as const, seconds: 0 },
+        { name: "POINTFARMCAP" as const, seconds: 0 },
       ],
     };
     void (async () => getStats({ data: { token } }))()
@@ -1963,6 +1979,13 @@ export function RailShell() {
     if (res?.ok && res.daily) applyWallet(token, res);
   }
 
+  async function onUnlockPointfarmcap() {
+    if (!token || pointfarmcapUnlocked) return;
+    if ((ach?.skulls ?? 0) < POINTFARMCAP_COST) return;
+    const res = await unlockRunner({ data: { token, runner: "POINTFARMCAP" } }).catch(() => null);
+    if (res?.ok && res.daily) applyWallet(token, res);
+  }
+
   const pickScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -2027,6 +2050,7 @@ export function RailShell() {
     if (name === "ABPETH") return abpethUnlocked;
     if (name === "JOKERSMUTANT") return jokersmutantUnlocked;
     if (name === "ELIEN") return elienUnlocked;
+    if (name === "POINTFARMCAP") return pointfarmcapUnlocked;
     return false;
   }
 
@@ -2128,7 +2152,8 @@ export function RailShell() {
             (runner.name === "THREE69" && !three69Unlocked) ||
             (runner.name === "ABPETH" && !abpethUnlocked) ||
             (runner.name === "JOKERSMUTANT" && !jokersmutantUnlocked) ||
-            (runner.name === "ELIEN" && !elienUnlocked);
+            (runner.name === "ELIEN" && !elienUnlocked) ||
+            (runner.name === "POINTFARMCAP" && !pointfarmcapUnlocked);
           const cost =
             runner.name === "KOKO"
               ? KOKO_COST
@@ -2226,7 +2251,9 @@ export function RailShell() {
                                                                                                           ? JOKERSMUTANT_COST
                                                                                                           : runner.name === "ELIEN"
                                                                                                             ? ELIEN_COST
-                                                                                                            : PINKY_COST;
+                                                                                                            : runner.name === "POINTFARMCAP"
+                                                                                                              ? POINTFARMCAP_COST
+                                                                                                              : PINKY_COST;
           return (
             <button
               key={runner.name}
@@ -2591,7 +2618,8 @@ export function RailShell() {
               (hud.runner === "THREE69" && !three69Unlocked) ||
               (hud.runner === "ABPETH" && !abpethUnlocked) ||
               (hud.runner === "JOKERSMUTANT" && !jokersmutantUnlocked) ||
-              (hud.runner === "ELIEN" && !elienUnlocked)
+              (hud.runner === "ELIEN" && !elienUnlocked) ||
+              (hud.runner === "POINTFARMCAP" && !pointfarmcapUnlocked)
                 ? "Unlock for 169 Diamond Skulls."
                 : "Get the highest score. Don’t kiss the bears."}
             </p>
@@ -2930,6 +2958,11 @@ export function RailShell() {
             {hud.runner === "ELIEN" && !elienUnlocked ? (
               <button type="button" className="rail-stats-btn" onClick={onUnlockElien}>
                 {(ach?.skulls ?? 0) >= ELIEN_COST ? `Unlock ${runnerLabel("ELIEN")} · 169` : "Need 169 Diamond Skulls"}
+              </button>
+            ) : null}
+            {hud.runner === "POINTFARMCAP" && !pointfarmcapUnlocked ? (
+              <button type="button" className="rail-stats-btn" onClick={onUnlockPointfarmcap}>
+                {(ach?.skulls ?? 0) >= POINTFARMCAP_COST ? `Unlock ${runnerLabel("POINTFARMCAP")} · 169` : "Need 169 Diamond Skulls"}
               </button>
             ) : null}
             {mobile ? null : (

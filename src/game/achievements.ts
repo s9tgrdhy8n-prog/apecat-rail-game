@@ -151,6 +151,9 @@ export const JOKERSMUTANT_COST = 169;
 /** Diamond Skulls to unlock Elien for good. */
 export const ELIEN_COST = 169;
 
+/** Diamond Skulls to unlock Point Farm Capital for good. */
+export const POINTFARMCAP_COST = 169;
+
 export type RunFacts = {
   score: number;
   meters: number;
@@ -244,6 +247,7 @@ export type AchievementSave = {
   abpeth: boolean;
   jokersmutant: boolean;
   elien: boolean;
+  pointfarmcap: boolean;
   claims: string[];
   dailyKey: string;
   weeklyKey: string;
@@ -375,6 +379,7 @@ export const GOALS: Goal[] = [
         abpeth: false,
         jokersmutant: false,
         elien: false,
+        pointfarmcap: false,
       }),
   },
   {
@@ -438,6 +443,7 @@ export type UnlockFlags = {
   abpeth: boolean;
   jokersmutant: boolean;
   elien: boolean;
+  pointfarmcap: boolean;
 };
 
 /** Lowest finished-run count across the crew. Paid runners join after unlock. */
@@ -492,6 +498,7 @@ export function crewProgress(tally: Tally, unlocked: UnlockFlags) {
   if (unlocked.abpeth) counts.push(tally.rides.ABPETH);
   if (unlocked.jokersmutant) counts.push(tally.rides.JOKERSMUTANT);
   if (unlocked.elien) counts.push(tally.rides.ELIEN);
+  if (unlocked.pointfarmcap) counts.push(tally.rides.POINTFARMCAP);
   return Math.min(...counts);
 }
 
@@ -546,6 +553,7 @@ export function crewDetail(unlocked: UnlockFlags) {
   if (unlocked.abpeth) bits.push(`30 as ${runnerLabel("ABPETH")}`);
   if (unlocked.jokersmutant) bits.push(`30 as ${runnerLabel("JOKERSMUTANT")}`);
   if (unlocked.elien) bits.push(`30 as ${runnerLabel("ELIEN")}`);
+  if (unlocked.pointfarmcap) bits.push(`30 as ${runnerLabel("POINTFARMCAP")}`);
   return `Finish ${bits.slice(0, -1).join(", ")}, and ${bits[bits.length - 1]}.`;
 }
 
@@ -619,6 +627,7 @@ export function emptyTally(): Tally {
       JOKERSMUTANT: 0,
       ELIEN: 0,
       XMASAPECAT: 0,
+      POINTFARMCAP: 0,
     },
   };
 }
@@ -686,6 +695,7 @@ function freshSave(now = new Date()): AchievementSave {
         abpeth: false,
         jokersmutant: false,
         elien: false,
+        pointfarmcap: false,
     claims: [],
     dailyKey: utcDay(now),
     weeklyKey: utcWeek(now),
@@ -756,7 +766,8 @@ function tallyFrom(raw: unknown): Tally {
           name === "ABPETH" ||
           name === "JOKERSMUTANT" ||
           name === "ELIEN" ||
-          name === "XMASAPECAT",
+          name === "XMASAPECAT" ||
+          name === "POINTFARMCAP",
       )
     : [];
   return {
@@ -828,6 +839,7 @@ function tallyFrom(raw: unknown): Tally {
       JOKERSMUTANT: num(row.rides?.JOKERSMUTANT),
       ELIEN: num(row.rides?.ELIEN),
       XMASAPECAT: num(row.rides?.XMASAPECAT),
+      POINTFARMCAP: num(row.rides?.POINTFARMCAP),
     },
   };
 }
@@ -902,6 +914,7 @@ function readRaw(token: string): AchievementSave {
       abpeth: parsed.abpeth === true,
       jokersmutant: parsed.jokersmutant === true,
       elien: parsed.elien === true,
+      pointfarmcap: parsed.pointfarmcap === true,
       claims: Array.isArray(parsed.claims) ? parsed.claims.filter((claim) => typeof claim === "string") : [],
       dailyKey: typeof parsed.dailyKey === "string" ? parsed.dailyKey : "",
       weeklyKey: typeof parsed.weeklyKey === "string" ? parsed.weeklyKey : "",
@@ -1030,6 +1043,7 @@ export function goalProgress(
         abpeth: false,
         jokersmutant: false,
         elien: false,
+        pointfarmcap: false,
   },
 ) {
   return Math.min(goal.target, Math.max(0, goalValue(goal, tally, unlocked)));
@@ -1088,6 +1102,7 @@ export function goalDone(
         abpeth: false,
         jokersmutant: false,
         elien: false,
+        pointfarmcap: false,
   },
 ) {
   return goalValue(goal, tally, unlocked) >= goal.target;
@@ -1153,6 +1168,7 @@ export type AchievementSnapshot = {
   abpeth: boolean;
   jokersmutant: boolean;
   elien: boolean;
+  pointfarmcap: boolean;
   paid: string[];
   daily: Tally;
   weekly: Tally;
@@ -1213,6 +1229,7 @@ export function adoptServerAchievements(token: string, snap: AchievementSnapshot
     abpeth: snap.abpeth === true,
     jokersmutant: snap.jokersmutant === true,
     elien: snap.elien === true,
+    pointfarmcap: snap.pointfarmcap === true,
     claims: Array.isArray(snap.paid) ? snap.paid.filter((claim) => typeof claim === "string") : [],
     daily: snap.daily,
     weekly: snap.weekly,
