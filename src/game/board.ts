@@ -393,6 +393,7 @@ function cleanRunner(raw: string | undefined) {
   if (raw === "ELIEN") return "ELIEN";
   if (raw === "XMASAPECAT") return "XMASAPECAT";
   if (raw === "POINTFARMCAP") return "POINTFARMCAP";
+  if (raw === "JUNAIDSPRINCESS") return "JUNAIDSPRINCESS";
   return "APECAT";
 }
 
@@ -400,7 +401,7 @@ function cleanSeconds(raw: unknown) {
   return Math.max(0, Math.min(21_600, Math.floor(Number(raw) || 0)));
 }
 
-const RUNNER_ORDER = ["APECAT", "BOGGY", "GIMBO", "PINKY", "KOKO", "SPOOKY", "RAMDAWG", "OTTER", "FIGGE", "THEHODLR", "AFTERAPE", "DEADBEAVER", "QUIT", "DUPES", "BOGGYBOND", "GIGATRON", "GIMBOPOPE", "GOLDFINGER", "BEEPLE", "SAINT", "DIBS", "SLIMSHADY", "LILREDMERCY", "BLACKNICHOLSON", "GRIMYFRANKIE", "DPUCK", "RYOSHIPAIN", "JAFBOT", "J4VAN", "LAMPSETERNAL", "CHRIS", "BOGGYMOSIAC", "BOGGYCLAUS", "BLACKBULL", "SOLTRAIN", "DIPPY", "CZ", "GMA", "GMAMUTANT", "SAMMI", "RAF", "RARA", "ADAMWEITSMAN", "DIIIRK", "NINA", "JOKEROLYKOS", "AIOGYTTTV", "SQUIDDY", "THREE69", "ABPETH", "JOKERSMUTANT", "ELIEN", "XMASAPECAT", "POINTFARMCAP"] as const;
+const RUNNER_ORDER = ["APECAT", "BOGGY", "GIMBO", "PINKY", "KOKO", "SPOOKY", "RAMDAWG", "OTTER", "FIGGE", "THEHODLR", "AFTERAPE", "DEADBEAVER", "QUIT", "DUPES", "BOGGYBOND", "GIGATRON", "GIMBOPOPE", "GOLDFINGER", "BEEPLE", "SAINT", "DIBS", "SLIMSHADY", "LILREDMERCY", "BLACKNICHOLSON", "GRIMYFRANKIE", "DPUCK", "RYOSHIPAIN", "JAFBOT", "J4VAN", "LAMPSETERNAL", "CHRIS", "BOGGYMOSIAC", "BOGGYCLAUS", "BLACKBULL", "SOLTRAIN", "DIPPY", "CZ", "GMA", "GMAMUTANT", "SAMMI", "RAF", "RARA", "ADAMWEITSMAN", "DIIIRK", "NINA", "JOKEROLYKOS", "AIOGYTTTV", "SQUIDDY", "THREE69", "ABPETH", "JOKERSMUTANT", "ELIEN", "XMASAPECAT", "POINTFARMCAP", "JUNAIDSPRINCESS"] as const;
 
 export type PlaySlice = {
   seconds: number;
@@ -625,7 +626,7 @@ async function diamondTotals(personKey?: string) {
 }
 
 const UNLOCK_COST = 169;
-const REWARD_DROP = "crystal-169-11";
+const REWARD_DROP = "crystal-169-12";
 
 type EarnedGoal = { id: string; skulls: number };
 type RewardState = "open" | "claimed" | "closed";
@@ -701,6 +702,7 @@ function emptyWallet() {
     jokersmutant: false,
     elien: false,
     pointfarmcap: false,
+    junaidsprincess: false,
     fill: 0,
     paid: [] as string[],
     daily: emptyTally(),
@@ -731,7 +733,7 @@ async function absorbGuest(hash: string, userId: string) {
   await sql`delete from rail_goal_pay where person_key = ${guest}`;
   await sql`
     with guest_row as (
-      select skulls, pinky, koko, spooky, ramdawg, otter, figge, thehodlr, afterape, deadbeaver, quit, dupes, boggybond, gigatron, gimbopope, goldfinger, beeple, saint, dibs, slimshady, lilredmercy, blacknicholson, grimyfrankie, dpuck, ryoshipain, jafbot, j4van, lampseternal, chris, boggymosiac, boggyclaus, blackbull, soltrain, dippy, cz, gma, gmamutant, sammi, raf, rara, adamweitsman, diiirk, nina, jokerolykos, aiogytttv, squiddy, three69, abpeth, jokersmutant, elien, pointfarmcap, pickup_mark, pickup_paid
+      select skulls, pinky, koko, spooky, ramdawg, otter, figge, thehodlr, afterape, deadbeaver, quit, dupes, boggybond, gigatron, gimbopope, goldfinger, beeple, saint, dibs, slimshady, lilredmercy, blacknicholson, grimyfrankie, dpuck, ryoshipain, jafbot, j4van, lampseternal, chris, boggymosiac, boggyclaus, blackbull, soltrain, dippy, cz, gma, gmamutant, sammi, raf, rara, adamweitsman, diiirk, nina, jokerolykos, aiogytttv, squiddy, three69, abpeth, jokersmutant, elien, pointfarmcap, junaidsprincess, pickup_mark, pickup_paid
       from rail_diamond
       where person_key = ${guest}
     ),
@@ -740,8 +742,8 @@ async function absorbGuest(hash: string, userId: string) {
       set skulls = 0, pickup_mark = 0, pickup_paid = 0
       where person_key = ${guest}
     )
-    insert into rail_diamond (person_key, skulls, pinky, koko, spooky, ramdawg, otter, figge, thehodlr, afterape, deadbeaver, quit, dupes, boggybond, gigatron, gimbopope, goldfinger, beeple, saint, dibs, slimshady, lilredmercy, blacknicholson, grimyfrankie, dpuck, ryoshipain, jafbot, j4van, lampseternal, chris, boggymosiac, boggyclaus, blackbull, soltrain, dippy, cz, gma, gmamutant, sammi, raf, rara, adamweitsman, diiirk, nina, jokerolykos, aiogytttv, squiddy, three69, abpeth, jokersmutant, elien, pointfarmcap, pickup_mark, pickup_paid)
-    select ${userId}, skulls, pinky, koko, spooky, ramdawg, otter, figge, thehodlr, afterape, deadbeaver, quit, dupes, boggybond, gigatron, gimbopope, goldfinger, beeple, saint, dibs, slimshady, lilredmercy, blacknicholson, grimyfrankie, dpuck, ryoshipain, jafbot, j4van, lampseternal, chris, boggymosiac, boggyclaus, blackbull, soltrain, dippy, cz, gma, gmamutant, sammi, raf, rara, adamweitsman, diiirk, nina, jokerolykos, aiogytttv, squiddy, three69, abpeth, jokersmutant, elien, pointfarmcap, pickup_mark, pickup_paid from guest_row
+    insert into rail_diamond (person_key, skulls, pinky, koko, spooky, ramdawg, otter, figge, thehodlr, afterape, deadbeaver, quit, dupes, boggybond, gigatron, gimbopope, goldfinger, beeple, saint, dibs, slimshady, lilredmercy, blacknicholson, grimyfrankie, dpuck, ryoshipain, jafbot, j4van, lampseternal, chris, boggymosiac, boggyclaus, blackbull, soltrain, dippy, cz, gma, gmamutant, sammi, raf, rara, adamweitsman, diiirk, nina, jokerolykos, aiogytttv, squiddy, three69, abpeth, jokersmutant, elien, pointfarmcap, junaidsprincess, pickup_mark, pickup_paid)
+    select ${userId}, skulls, pinky, koko, spooky, ramdawg, otter, figge, thehodlr, afterape, deadbeaver, quit, dupes, boggybond, gigatron, gimbopope, goldfinger, beeple, saint, dibs, slimshady, lilredmercy, blacknicholson, grimyfrankie, dpuck, ryoshipain, jafbot, j4van, lampseternal, chris, boggymosiac, boggyclaus, blackbull, soltrain, dippy, cz, gma, gmamutant, sammi, raf, rara, adamweitsman, diiirk, nina, jokerolykos, aiogytttv, squiddy, three69, abpeth, jokersmutant, elien, pointfarmcap, junaidsprincess, pickup_mark, pickup_paid from guest_row
     on conflict (person_key) do update
     set skulls = rail_diamond.skulls + excluded.skulls,
         pinky = greatest(rail_diamond.pinky, excluded.pinky),
@@ -794,6 +796,7 @@ async function absorbGuest(hash: string, userId: string) {
         jokersmutant = greatest(rail_diamond.jokersmutant, excluded.jokersmutant),
         elien = greatest(rail_diamond.elien, excluded.elien),
         pointfarmcap = greatest(rail_diamond.pointfarmcap, excluded.pointfarmcap),
+        junaidsprincess = greatest(rail_diamond.junaidsprincess, excluded.junaidsprincess),
         pickup_mark = rail_diamond.pickup_mark + excluded.pickup_mark,
         pickup_paid = rail_diamond.pickup_paid + excluded.pickup_paid
   `;
@@ -848,7 +851,8 @@ async function absorbGuest(hash: string, userId: string) {
         abpeth = greatest(saved.abpeth, guest.abpeth),
         jokersmutant = greatest(saved.jokersmutant, guest.jokersmutant),
         elien = greatest(saved.elien, guest.elien),
-        pointfarmcap = greatest(saved.pointfarmcap, guest.pointfarmcap)
+        pointfarmcap = greatest(saved.pointfarmcap, guest.pointfarmcap),
+        junaidsprincess = greatest(saved.junaidsprincess, guest.junaidsprincess)
     from rail_diamond as guest
     where saved.person_key = ${userId}
       and guest.person_key = ${guest}
@@ -920,6 +924,7 @@ async function playTally(personKey: string, start: string, end: string): Promise
     elien: number;
     xmasapecat: number;
     pointfarmcap: number;
+    junaidsprincess: number;
   }>`
     select count(*)::int as runs,
            coalesce(sum(coins), 0)::int as coins,
@@ -982,7 +987,8 @@ async function playTally(personKey: string, start: string, end: string): Promise
            coalesce(sum(case when runner = 'JOKERSMUTANT' then 1 else 0 end), 0)::int as jokersmutant,
            coalesce(sum(case when runner = 'ELIEN' then 1 else 0 end), 0)::int as elien,
            coalesce(sum(case when runner = 'XMASAPECAT' then 1 else 0 end), 0)::int as xmasapecat,
-           coalesce(sum(case when runner = 'POINTFARMCAP' then 1 else 0 end), 0)::int as pointfarmcap
+           coalesce(sum(case when runner = 'POINTFARMCAP' then 1 else 0 end), 0)::int as pointfarmcap,
+           coalesce(sum(case when runner = 'JUNAIDSPRINCESS' then 1 else 0 end), 0)::int as junaidsprincess
     from rail_play
     where person_key = ${personKey}
       and created_at >= ${start}::timestamptz
@@ -1057,6 +1063,7 @@ async function playTally(personKey: string, start: string, end: string): Promise
     ELIEN: Number(row.elien) || 0,
     XMASAPECAT: Number(row.xmasapecat) || 0,
     POINTFARMCAP: Number(row.pointfarmcap) || 0,
+    JUNAIDSPRINCESS: Number(row.junaidsprincess) || 0,
   };
   return tally;
 }
@@ -1067,8 +1074,8 @@ async function creditGoals(personKey: string) {
   const daily = await playTally(personKey, `${day}T00:00:00.000Z`, periodEnd(day, 1));
   const weekly = await playTally(personKey, `${week}T00:00:00.000Z`, periodEnd(week, 7));
   const sql = await getSql();
-  const flags = await sql<{ pinky: number; koko: number; spooky: number; ramdawg: number; otter: number; figge: number; thehodlr: number; afterape: number; deadbeaver: number; quit: number; dupes: number; boggybond: number; gigatron: number; gimbopope: number; goldfinger: number; beeple: number; saint: number; dibs: number; slimshady: number; lilredmercy: number; blacknicholson: number; grimyfrankie: number; dpuck: number; ryoshipain: number; jafbot: number; j4van: number; lampseternal: number; chris: number; boggymosiac: number; boggyclaus: number; blackbull: number; soltrain: number; dippy: number; cz: number; gma: number; gmamutant: number; sammi: number; raf: number; rara: number; adamweitsman: number; diiirk: number; nina: number; jokerolykos: number; aiogytttv: number; squiddy: number; three69: number; abpeth: number; jokersmutant: number; elien: number; pointfarmcap: number }>`
-    select pinky::int as pinky, koko::int as koko, spooky::int as spooky, ramdawg::int as ramdawg, otter::int as otter, figge::int as figge, thehodlr::int as thehodlr, afterape::int as afterape, deadbeaver::int as deadbeaver, quit::int as quit, dupes::int as dupes, boggybond::int as boggybond, gigatron::int as gigatron, gimbopope::int as gimbopope, goldfinger::int as goldfinger, beeple::int as beeple, saint::int as saint, dibs::int as dibs, slimshady::int as slimshady, lilredmercy::int as lilredmercy, blacknicholson::int as blacknicholson, grimyfrankie::int as grimyfrankie, dpuck::int as dpuck, ryoshipain::int as ryoshipain, jafbot::int as jafbot, j4van::int as j4van, lampseternal::int as lampseternal, chris::int as chris, boggymosiac::int as boggymosiac, boggyclaus::int as boggyclaus, blackbull::int as blackbull, soltrain::int as soltrain, dippy::int as dippy, cz::int as cz, gma::int as gma, gmamutant::int as gmamutant, sammi::int as sammi, raf::int as raf, rara::int as rara, adamweitsman::int as adamweitsman, diiirk::int as diiirk, nina::int as nina, jokerolykos::int as jokerolykos, aiogytttv::int as aiogytttv, squiddy::int as squiddy, three69::int as three69, abpeth::int as abpeth, jokersmutant::int as jokersmutant, elien::int as elien, pointfarmcap::int as pointfarmcap
+  const flags = await sql<{ pinky: number; koko: number; spooky: number; ramdawg: number; otter: number; figge: number; thehodlr: number; afterape: number; deadbeaver: number; quit: number; dupes: number; boggybond: number; gigatron: number; gimbopope: number; goldfinger: number; beeple: number; saint: number; dibs: number; slimshady: number; lilredmercy: number; blacknicholson: number; grimyfrankie: number; dpuck: number; ryoshipain: number; jafbot: number; j4van: number; lampseternal: number; chris: number; boggymosiac: number; boggyclaus: number; blackbull: number; soltrain: number; dippy: number; cz: number; gma: number; gmamutant: number; sammi: number; raf: number; rara: number; adamweitsman: number; diiirk: number; nina: number; jokerolykos: number; aiogytttv: number; squiddy: number; three69: number; abpeth: number; jokersmutant: number; elien: number; pointfarmcap: number; junaidsprincess: number }>`
+    select pinky::int as pinky, koko::int as koko, spooky::int as spooky, ramdawg::int as ramdawg, otter::int as otter, figge::int as figge, thehodlr::int as thehodlr, afterape::int as afterape, deadbeaver::int as deadbeaver, quit::int as quit, dupes::int as dupes, boggybond::int as boggybond, gigatron::int as gigatron, gimbopope::int as gimbopope, goldfinger::int as goldfinger, beeple::int as beeple, saint::int as saint, dibs::int as dibs, slimshady::int as slimshady, lilredmercy::int as lilredmercy, blacknicholson::int as blacknicholson, grimyfrankie::int as grimyfrankie, dpuck::int as dpuck, ryoshipain::int as ryoshipain, jafbot::int as jafbot, j4van::int as j4van, lampseternal::int as lampseternal, chris::int as chris, boggymosiac::int as boggymosiac, boggyclaus::int as boggyclaus, blackbull::int as blackbull, soltrain::int as soltrain, dippy::int as dippy, cz::int as cz, gma::int as gma, gmamutant::int as gmamutant, sammi::int as sammi, raf::int as raf, rara::int as rara, adamweitsman::int as adamweitsman, diiirk::int as diiirk, nina::int as nina, jokerolykos::int as jokerolykos, aiogytttv::int as aiogytttv, squiddy::int as squiddy, three69::int as three69, abpeth::int as abpeth, jokersmutant::int as jokersmutant, elien::int as elien, pointfarmcap::int as pointfarmcap, junaidsprincess::int as junaidsprincess
     from rail_diamond
     where person_key = ${personKey}
   `;
@@ -1123,6 +1130,7 @@ async function creditGoals(personKey: string) {
     jokersmutant: Number(flags[0]?.jokersmutant) === 1,
     elien: Number(flags[0]?.elien) === 1,
     pointfarmcap: Number(flags[0]?.pointfarmcap) === 1,
+    junaidsprincess: Number(flags[0]?.junaidsprincess) === 1,
   };
   const earned: EarnedGoal[] = [];
   for (const goal of GOALS) {
@@ -1238,12 +1246,13 @@ async function runnerAllowed(personKey: string, runner: string) {
     runner !== "ABPETH" &&
     runner !== "JOKERSMUTANT" &&
     runner !== "ELIEN" &&
-    runner !== "POINTFARMCAP"
+    runner !== "POINTFARMCAP" &&
+    runner !== "JUNAIDSPRINCESS"
   )
     return true;
   const sql = await getSql();
-  const rows = await sql<{ pinky: number; koko: number; spooky: number; ramdawg: number; otter: number; figge: number; thehodlr: number; afterape: number; deadbeaver: number; quit: number; dupes: number; boggybond: number; gigatron: number; gimbopope: number; goldfinger: number; beeple: number; saint: number; dibs: number; slimshady: number; lilredmercy: number; blacknicholson: number; grimyfrankie: number; dpuck: number; ryoshipain: number; jafbot: number; j4van: number; lampseternal: number; chris: number; boggymosiac: number; boggyclaus: number; blackbull: number; soltrain: number; dippy: number; cz: number; gma: number; gmamutant: number; sammi: number; raf: number; rara: number; adamweitsman: number; diiirk: number; nina: number; jokerolykos: number; aiogytttv: number; squiddy: number; three69: number; abpeth: number; jokersmutant: number; elien: number; pointfarmcap: number }>`
-    select pinky::int as pinky, koko::int as koko, spooky::int as spooky, ramdawg::int as ramdawg, otter::int as otter, figge::int as figge, thehodlr::int as thehodlr, afterape::int as afterape, deadbeaver::int as deadbeaver, quit::int as quit, dupes::int as dupes, boggybond::int as boggybond, gigatron::int as gigatron, gimbopope::int as gimbopope, goldfinger::int as goldfinger, beeple::int as beeple, saint::int as saint, dibs::int as dibs, slimshady::int as slimshady, lilredmercy::int as lilredmercy, blacknicholson::int as blacknicholson, grimyfrankie::int as grimyfrankie, dpuck::int as dpuck, ryoshipain::int as ryoshipain, jafbot::int as jafbot, j4van::int as j4van, lampseternal::int as lampseternal, chris::int as chris, boggymosiac::int as boggymosiac, boggyclaus::int as boggyclaus, blackbull::int as blackbull, soltrain::int as soltrain, dippy::int as dippy, cz::int as cz, gma::int as gma, gmamutant::int as gmamutant, sammi::int as sammi, raf::int as raf, rara::int as rara, adamweitsman::int as adamweitsman, diiirk::int as diiirk, nina::int as nina, jokerolykos::int as jokerolykos, aiogytttv::int as aiogytttv, squiddy::int as squiddy, three69::int as three69, abpeth::int as abpeth, jokersmutant::int as jokersmutant, elien::int as elien, pointfarmcap::int as pointfarmcap
+  const rows = await sql<{ pinky: number; koko: number; spooky: number; ramdawg: number; otter: number; figge: number; thehodlr: number; afterape: number; deadbeaver: number; quit: number; dupes: number; boggybond: number; gigatron: number; gimbopope: number; goldfinger: number; beeple: number; saint: number; dibs: number; slimshady: number; lilredmercy: number; blacknicholson: number; grimyfrankie: number; dpuck: number; ryoshipain: number; jafbot: number; j4van: number; lampseternal: number; chris: number; boggymosiac: number; boggyclaus: number; blackbull: number; soltrain: number; dippy: number; cz: number; gma: number; gmamutant: number; sammi: number; raf: number; rara: number; adamweitsman: number; diiirk: number; nina: number; jokerolykos: number; aiogytttv: number; squiddy: number; three69: number; abpeth: number; jokersmutant: number; elien: number; pointfarmcap: number; junaidsprincess: number }>`
+    select pinky::int as pinky, koko::int as koko, spooky::int as spooky, ramdawg::int as ramdawg, otter::int as otter, figge::int as figge, thehodlr::int as thehodlr, afterape::int as afterape, deadbeaver::int as deadbeaver, quit::int as quit, dupes::int as dupes, boggybond::int as boggybond, gigatron::int as gigatron, gimbopope::int as gimbopope, goldfinger::int as goldfinger, beeple::int as beeple, saint::int as saint, dibs::int as dibs, slimshady::int as slimshady, lilredmercy::int as lilredmercy, blacknicholson::int as blacknicholson, grimyfrankie::int as grimyfrankie, dpuck::int as dpuck, ryoshipain::int as ryoshipain, jafbot::int as jafbot, j4van::int as j4van, lampseternal::int as lampseternal, chris::int as chris, boggymosiac::int as boggymosiac, boggyclaus::int as boggyclaus, blackbull::int as blackbull, soltrain::int as soltrain, dippy::int as dippy, cz::int as cz, gma::int as gma, gmamutant::int as gmamutant, sammi::int as sammi, raf::int as raf, rara::int as rara, adamweitsman::int as adamweitsman, diiirk::int as diiirk, nina::int as nina, jokerolykos::int as jokerolykos, aiogytttv::int as aiogytttv, squiddy::int as squiddy, three69::int as three69, abpeth::int as abpeth, jokersmutant::int as jokersmutant, elien::int as elien, pointfarmcap::int as pointfarmcap, junaidsprincess::int as junaidsprincess
     from rail_diamond
     where person_key = ${personKey}
   `;
@@ -1296,6 +1305,7 @@ async function runnerAllowed(personKey: string, runner: string) {
   if (runner === "JOKERSMUTANT") return Number(rows[0]?.jokersmutant) === 1;
   if (runner === "ELIEN") return Number(rows[0]?.elien) === 1;
   if (runner === "POINTFARMCAP") return Number(rows[0]?.pointfarmcap) === 1;
+  if (runner === "JUNAIDSPRINCESS") return Number(rows[0]?.junaidsprincess) === 1;
   return Number(rows[0]?.beeple) === 1;
 }
 
@@ -1317,8 +1327,8 @@ async function readWallet(token: string, earned: EarnedGoal[] = []) {
     playTally(key, `${week}T00:00:00.000Z`, periodEnd(week, 7)),
   ]);
   const sql = await getSql();
-  const rows = await sql<{ skulls: number; pinky: number; koko: number; spooky: number; ramdawg: number; otter: number; figge: number; thehodlr: number; afterape: number; deadbeaver: number; quit: number; dupes: number; boggybond: number; gigatron: number; gimbopope: number; goldfinger: number; beeple: number; saint: number; dibs: number; slimshady: number; lilredmercy: number; blacknicholson: number; grimyfrankie: number; dpuck: number; ryoshipain: number; jafbot: number; j4van: number; lampseternal: number; chris: number; boggymosiac: number; boggyclaus: number; blackbull: number; soltrain: number; dippy: number; cz: number; gma: number; gmamutant: number; sammi: number; raf: number; rara: number; adamweitsman: number; diiirk: number; nina: number; jokerolykos: number; aiogytttv: number; squiddy: number; three69: number; abpeth: number; jokersmutant: number; elien: number; pointfarmcap: number }>`
-    select skulls::int as skulls, pinky::int as pinky, koko::int as koko, spooky::int as spooky, ramdawg::int as ramdawg, otter::int as otter, figge::int as figge, thehodlr::int as thehodlr, afterape::int as afterape, deadbeaver::int as deadbeaver, quit::int as quit, dupes::int as dupes, boggybond::int as boggybond, gigatron::int as gigatron, gimbopope::int as gimbopope, goldfinger::int as goldfinger, beeple::int as beeple, saint::int as saint, dibs::int as dibs, slimshady::int as slimshady, lilredmercy::int as lilredmercy, blacknicholson::int as blacknicholson, grimyfrankie::int as grimyfrankie, dpuck::int as dpuck, ryoshipain::int as ryoshipain, jafbot::int as jafbot, j4van::int as j4van, lampseternal::int as lampseternal, chris::int as chris, boggymosiac::int as boggymosiac, boggyclaus::int as boggyclaus, blackbull::int as blackbull, soltrain::int as soltrain, dippy::int as dippy, cz::int as cz, gma::int as gma, gmamutant::int as gmamutant, sammi::int as sammi, raf::int as raf, rara::int as rara, adamweitsman::int as adamweitsman, diiirk::int as diiirk, nina::int as nina, jokerolykos::int as jokerolykos, aiogytttv::int as aiogytttv, squiddy::int as squiddy, three69::int as three69, abpeth::int as abpeth, jokersmutant::int as jokersmutant, elien::int as elien, pointfarmcap::int as pointfarmcap
+  const rows = await sql<{ skulls: number; pinky: number; koko: number; spooky: number; ramdawg: number; otter: number; figge: number; thehodlr: number; afterape: number; deadbeaver: number; quit: number; dupes: number; boggybond: number; gigatron: number; gimbopope: number; goldfinger: number; beeple: number; saint: number; dibs: number; slimshady: number; lilredmercy: number; blacknicholson: number; grimyfrankie: number; dpuck: number; ryoshipain: number; jafbot: number; j4van: number; lampseternal: number; chris: number; boggymosiac: number; boggyclaus: number; blackbull: number; soltrain: number; dippy: number; cz: number; gma: number; gmamutant: number; sammi: number; raf: number; rara: number; adamweitsman: number; diiirk: number; nina: number; jokerolykos: number; aiogytttv: number; squiddy: number; three69: number; abpeth: number; jokersmutant: number; elien: number; pointfarmcap: number; junaidsprincess: number }>`
+    select skulls::int as skulls, pinky::int as pinky, koko::int as koko, spooky::int as spooky, ramdawg::int as ramdawg, otter::int as otter, figge::int as figge, thehodlr::int as thehodlr, afterape::int as afterape, deadbeaver::int as deadbeaver, quit::int as quit, dupes::int as dupes, boggybond::int as boggybond, gigatron::int as gigatron, gimbopope::int as gimbopope, goldfinger::int as goldfinger, beeple::int as beeple, saint::int as saint, dibs::int as dibs, slimshady::int as slimshady, lilredmercy::int as lilredmercy, blacknicholson::int as blacknicholson, grimyfrankie::int as grimyfrankie, dpuck::int as dpuck, ryoshipain::int as ryoshipain, jafbot::int as jafbot, j4van::int as j4van, lampseternal::int as lampseternal, chris::int as chris, boggymosiac::int as boggymosiac, boggyclaus::int as boggyclaus, blackbull::int as blackbull, soltrain::int as soltrain, dippy::int as dippy, cz::int as cz, gma::int as gma, gmamutant::int as gmamutant, sammi::int as sammi, raf::int as raf, rara::int as rara, adamweitsman::int as adamweitsman, diiirk::int as diiirk, nina::int as nina, jokerolykos::int as jokerolykos, aiogytttv::int as aiogytttv, squiddy::int as squiddy, three69::int as three69, abpeth::int as abpeth, jokersmutant::int as jokersmutant, elien::int as elien, pointfarmcap::int as pointfarmcap, junaidsprincess::int as junaidsprincess
     from rail_diamond
     where person_key = ${key}
   `;
@@ -1383,6 +1393,7 @@ async function readWallet(token: string, earned: EarnedGoal[] = []) {
     jokersmutant: Number(rows[0]?.jokersmutant) === 1,
     elien: Number(rows[0]?.elien) === 1,
     pointfarmcap: Number(rows[0]?.pointfarmcap) === 1,
+    junaidsprincess: Number(rows[0]?.junaidsprincess) === 1,
     fill: wallet.fill,
     paid: paidRows.map((row) => `${row.period_key}:${row.goal_id}`),
     daily,
@@ -1549,7 +1560,9 @@ export const unlockRunner = createServerFn({ method: "POST" })
                                                                                                       ? "ELIEN"
                                                                                                       : input?.runner === "POINTFARMCAP"
                                                                                                         ? "POINTFARMCAP"
-                                                                                                        : "",
+                                                                                                        : input?.runner === "JUNAIDSPRINCESS"
+                                                                                                          ? "JUNAIDSPRINCESS"
+                                                                                                          : "",
   }))
   .handler(async ({ data }) => {
     if (!data.runner) return emptyWallet();
@@ -1659,7 +1672,9 @@ export const unlockRunner = createServerFn({ method: "POST" })
                                                                                               ? "jokersmutant"
                                                                                               : data.runner === "ELIEN"
                                                                                                 ? "elien"
-                                                                                                : "pointfarmcap";
+                                                                                                : data.runner === "POINTFARMCAP"
+                                                                                                  ? "pointfarmcap"
+                                                                                                  : "junaidsprincess";
     const spent = await sql<{ skulls: number }>`
       update rail_diamond
       set skulls = skulls - ${UNLOCK_COST},
@@ -1712,7 +1727,8 @@ export const unlockRunner = createServerFn({ method: "POST" })
           abpeth = case when ${column} = 'abpeth' then 1 else abpeth end,
           jokersmutant = case when ${column} = 'jokersmutant' then 1 else jokersmutant end,
           elien = case when ${column} = 'elien' then 1 else elien end,
-          pointfarmcap = case when ${column} = 'pointfarmcap' then 1 else pointfarmcap end
+          pointfarmcap = case when ${column} = 'pointfarmcap' then 1 else pointfarmcap end,
+          junaidsprincess = case when ${column} = 'junaidsprincess' then 1 else junaidsprincess end
       where person_key = ${key}
         and skulls >= ${UNLOCK_COST}
         and (
@@ -1766,6 +1782,7 @@ export const unlockRunner = createServerFn({ method: "POST" })
           or (${column} = 'jokersmutant' and jokersmutant = 0)
           or (${column} = 'elien' and elien = 0)
           or (${column} = 'pointfarmcap' and pointfarmcap = 0)
+          or (${column} = 'junaidsprincess' and junaidsprincess = 0)
         )
       returning skulls::int as skulls
     `;
@@ -1870,7 +1887,9 @@ export const unlockRunner = createServerFn({ method: "POST" })
                                                                                                 ? current.jokersmutant
                                                                                                 : data.runner === "ELIEN"
                                                                                                   ? current.elien
-                                                                                                  : current.pointfarmcap;
+                                                                                                  : data.runner === "POINTFARMCAP"
+                                                                                                    ? current.pointfarmcap
+                                                                                                    : current.junaidsprincess;
       return already ? { ...current, ok: true as const } : { ...current, ok: false as const };
     }
     return readWallet(data.token);

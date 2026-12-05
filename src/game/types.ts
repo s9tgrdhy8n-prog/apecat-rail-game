@@ -67,7 +67,8 @@ export type RunnerName =
   | "JOKERSMUTANT"
   | "ELIEN"
   | "XMASAPECAT"
-  | "POINTFARMCAP";
+  | "POINTFARMCAP"
+  | "JUNAIDSPRINCESS";
 
 export type Hud = {
   phase: Phase;
@@ -179,6 +180,7 @@ export type RailApi = {
   setJokersmutantUnlocked: (unlocked: boolean) => void;
   setElienUnlocked: (unlocked: boolean) => void;
   setPointfarmcapUnlocked: (unlocked: boolean) => void;
+  setJunaidsprincessUnlocked: (unlocked: boolean) => void;
   pause: () => void;
   resume: () => void;
   playReplay: (tape: GhostTape) => void;
