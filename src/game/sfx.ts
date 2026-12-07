@@ -1,4 +1,8 @@
 const TRACKS = [
+  { src: "/music/button-press.mp3", name: "Button Press" },
+  { src: "/music/arcade-rush.mp3", name: "Arcade Rush" },
+  { src: "/music/hyperdrive.mp3", name: "Hyperdrive" },
+  { src: "/music/button-press-2.mp3", name: "Button Press 2" },
   { src: "/music/pulsing-energy.mp3", name: "DJ Ape Cat 1" },
   { src: "/music/pulsing-fire.mp3", name: "DJ Ape Cat 2" },
   { src: "/music/pulsing-2.mp3", name: "DJ Ape Cat 3" },
@@ -54,7 +58,7 @@ export class Sfx {
     this.spin();
   }
 
-  /** Step to the next run song. Starts on DJ Ape Cat 1 and cycles through 4. */
+  /** Step to the next run song. Starts on Button Press and cycles the list. */
   nextTrack() {
     this.gallery = false;
     this.track = (this.track + 1) % TRACKS.length;

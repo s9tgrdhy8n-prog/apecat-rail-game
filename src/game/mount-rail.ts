@@ -215,7 +215,8 @@ type RunnerId =
   | "elien"
   | "xmasapecat"
   | "pointfarmcap"
-  | "junaidsprincess";
+  | "junaidsprincess"
+  | "frostyz";
 
 function meshyRunner(id: RunnerId) {
   return (
@@ -270,7 +271,8 @@ function meshyRunner(id: RunnerId) {
     id === "elien" ||
     id === "xmasapecat" ||
     id === "pointfarmcap" ||
-    id === "junaidsprincess"
+    id === "junaidsprincess" ||
+    id === "frostyz"
   );
 }
 
@@ -386,6 +388,7 @@ class RailWorld {
   private elienUnlocked = false;
   private pointfarmcapUnlocked = false;
   private junaidsprincessUnlocked = false;
+  private frostyzUnlocked = false;
   private kidsOn = false;
   private kidsDodge = false;
   private kidsMult = 1;
@@ -732,6 +735,9 @@ class RailWorld {
       setJunaidsprincessUnlocked: (unlocked) => {
         this.junaidsprincessUnlocked = unlocked;
       },
+      setFrostyzUnlocked: (unlocked) => {
+        this.frostyzUnlocked = unlocked;
+      },
       pause: () => this.freeze(),
       resume: () => this.beginCountdown(),
       playReplay: (tape) => this.playReplay(tape),
@@ -982,7 +988,7 @@ class RailWorld {
           ? 0.84
           : spec.id === "goldfinger" || spec.id === "slimshady" || spec.id === "lilredmercy"
             ? 0.77
-            : spec.id === "abpeth" || spec.id === "elien" || spec.id === "xmasapecat"
+            : spec.id === "abpeth" || spec.id === "elien" || spec.id === "xmasapecat" || spec.id === "frostyz"
               ? 0.7
               : spec.id === "junaidsprincess"
                 ? 0.845
@@ -1104,6 +1110,7 @@ class RailWorld {
       { id: "xmasapecat", name: "XMASAPECAT", url: "/models/xmasapecat.glb" },
       { id: "pointfarmcap", name: "POINTFARMCAP", url: "/models/pointfarmcap.glb" },
       { id: "junaidsprincess", name: "JUNAIDSPRINCESS", url: "/models/junaidsprincess.glb" },
+      { id: "frostyz", name: "FROSTYZ", url: "/models/frostyz.glb" },
     ];
     for (const spec of [...starters, ...rest]) this.runnerSpecs.set(spec.id, spec);
     for (const spec of starters) this.loadRunnerGltf(spec, this.runnerLoader, true);
@@ -1305,6 +1312,7 @@ class RailWorld {
     if (name === "ELIEN") return !this.elienUnlocked;
     if (name === "POINTFARMCAP") return !this.pointfarmcapUnlocked;
     if (name === "JUNAIDSPRINCESS") return !this.junaidsprincessUnlocked;
+    if (name === "FROSTYZ") return !this.frostyzUnlocked;
     return false;
   }
 
@@ -2532,6 +2540,7 @@ class RailWorld {
     if (name === "XMASAPECAT") return "xmasapecat";
     if (name === "POINTFARMCAP") return "pointfarmcap";
     if (name === "JUNAIDSPRINCESS") return "junaidsprincess";
+    if (name === "FROSTYZ") return "frostyz";
     return "gimbo";
   }
 

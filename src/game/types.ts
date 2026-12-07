@@ -68,7 +68,8 @@ export type RunnerName =
   | "ELIEN"
   | "XMASAPECAT"
   | "POINTFARMCAP"
-  | "JUNAIDSPRINCESS";
+  | "JUNAIDSPRINCESS"
+  | "FROSTYZ";
 
 export type Hud = {
   phase: Phase;
@@ -181,6 +182,7 @@ export type RailApi = {
   setElienUnlocked: (unlocked: boolean) => void;
   setPointfarmcapUnlocked: (unlocked: boolean) => void;
   setJunaidsprincessUnlocked: (unlocked: boolean) => void;
+  setFrostyzUnlocked: (unlocked: boolean) => void;
   pause: () => void;
   resume: () => void;
   playReplay: (tape: GhostTape) => void;
@@ -210,7 +212,7 @@ export const EMPTY_HUD: Hud = {
   speed: 0,
   muted: false,
   musicPaused: false,
-  track: "DJ Ape Cat 1",
+  track: "Button Press",
   flash: "",
   buff: "",
   newBest: false,

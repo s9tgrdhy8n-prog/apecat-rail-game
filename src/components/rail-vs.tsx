@@ -78,6 +78,7 @@ function grantRoster(api: RailApi, names: RunnerName[]) {
   api.setElienUnlocked(has("ELIEN"));
   api.setPointfarmcapUnlocked(has("POINTFARMCAP"));
   api.setJunaidsprincessUnlocked(has("JUNAIDSPRINCESS"));
+  api.setFrostyzUnlocked(has("FROSTYZ"));
 }
 
 type LobbyMsg = { t: "lobby"; name: string; runner: RunnerName; ready: boolean; round: number };
