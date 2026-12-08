@@ -74,6 +74,7 @@ function crewLine(tally: Tally, unlocked: UnlockFlags) {
   if (unlocked.pointfarmcap) parts.push(`${runnerLabel("POINTFARMCAP")} ${tally.rides.POINTFARMCAP}`);
   if (unlocked.junaidsprincess) parts.push(`${runnerLabel("JUNAIDSPRINCESS")} ${tally.rides.JUNAIDSPRINCESS}`);
   if (unlocked.frostyz) parts.push(`${runnerLabel("FROSTYZ")} ${tally.rides.FROSTYZ}`);
+  if (unlocked.gratefulape) parts.push(`${runnerLabel("GRATEFULAPE")} ${tally.rides.GRATEFULAPE}`);
   return ` · ${parts.join(" · ")}`;
 }
 
@@ -183,6 +184,7 @@ export function AchievementSheet({
     pointfarmcap: save.pointfarmcap,
     junaidsprincess: save.junaidsprincess,
     frostyz: save.frostyz,
+    gratefulape: save.gratefulape,
   };
   const daily = GOALS.filter((goal) => goal.period === "daily");
   const weekly = GOALS.filter((goal) => goal.period === "weekly");

@@ -160,6 +160,9 @@ export const JUNAIDSPRINCESS_COST = 169;
 /** Diamond Skulls to unlock Frostyz for good. */
 export const FROSTYZ_COST = 169;
 
+/** Diamond Skulls to unlock Grateful Ape for good. */
+export const GRATEFULAPE_COST = 169;
+
 export type RunFacts = {
   score: number;
   meters: number;
@@ -256,6 +259,7 @@ export type AchievementSave = {
   pointfarmcap: boolean;
   junaidsprincess: boolean;
   frostyz: boolean;
+  gratefulape: boolean;
   claims: string[];
   dailyKey: string;
   weeklyKey: string;
@@ -390,6 +394,7 @@ export const GOALS: Goal[] = [
         pointfarmcap: false,
         junaidsprincess: false,
         frostyz: false,
+        gratefulape: false,
       }),
   },
   {
@@ -456,6 +461,7 @@ export type UnlockFlags = {
   pointfarmcap: boolean;
   junaidsprincess: boolean;
   frostyz: boolean;
+  gratefulape: boolean;
 };
 
 /** Lowest finished-run count across the crew. Paid runners join after unlock. */
@@ -513,6 +519,7 @@ export function crewProgress(tally: Tally, unlocked: UnlockFlags) {
   if (unlocked.pointfarmcap) counts.push(tally.rides.POINTFARMCAP);
   if (unlocked.junaidsprincess) counts.push(tally.rides.JUNAIDSPRINCESS);
   if (unlocked.frostyz) counts.push(tally.rides.FROSTYZ);
+  if (unlocked.gratefulape) counts.push(tally.rides.GRATEFULAPE);
   return Math.min(...counts);
 }
 
@@ -570,6 +577,7 @@ export function crewDetail(unlocked: UnlockFlags) {
   if (unlocked.pointfarmcap) bits.push(`30 as ${runnerLabel("POINTFARMCAP")}`);
   if (unlocked.junaidsprincess) bits.push(`30 as ${runnerLabel("JUNAIDSPRINCESS")}`);
   if (unlocked.frostyz) bits.push(`30 as ${runnerLabel("FROSTYZ")}`);
+  if (unlocked.gratefulape) bits.push(`30 as ${runnerLabel("GRATEFULAPE")}`);
   return `Finish ${bits.slice(0, -1).join(", ")}, and ${bits[bits.length - 1]}.`;
 }
 
@@ -646,6 +654,7 @@ export function emptyTally(): Tally {
       POINTFARMCAP: 0,
       JUNAIDSPRINCESS: 0,
       FROSTYZ: 0,
+      GRATEFULAPE: 0,
     },
   };
 }
@@ -716,6 +725,7 @@ function freshSave(now = new Date()): AchievementSave {
         pointfarmcap: false,
         junaidsprincess: false,
         frostyz: false,
+        gratefulape: false,
     claims: [],
     dailyKey: utcDay(now),
     weeklyKey: utcWeek(now),
@@ -789,7 +799,8 @@ function tallyFrom(raw: unknown): Tally {
           name === "XMASAPECAT" ||
           name === "POINTFARMCAP" ||
           name === "JUNAIDSPRINCESS" ||
-          name === "FROSTYZ",
+          name === "FROSTYZ" ||
+          name === "GRATEFULAPE",
       )
     : [];
   return {
@@ -864,6 +875,7 @@ function tallyFrom(raw: unknown): Tally {
       POINTFARMCAP: num(row.rides?.POINTFARMCAP),
       JUNAIDSPRINCESS: num(row.rides?.JUNAIDSPRINCESS),
       FROSTYZ: num(row.rides?.FROSTYZ),
+      GRATEFULAPE: num(row.rides?.GRATEFULAPE),
     },
   };
 }
@@ -941,6 +953,7 @@ function readRaw(token: string): AchievementSave {
       pointfarmcap: parsed.pointfarmcap === true,
       junaidsprincess: parsed.junaidsprincess === true,
       frostyz: parsed.frostyz === true,
+      gratefulape: parsed.gratefulape === true,
       claims: Array.isArray(parsed.claims) ? parsed.claims.filter((claim) => typeof claim === "string") : [],
       dailyKey: typeof parsed.dailyKey === "string" ? parsed.dailyKey : "",
       weeklyKey: typeof parsed.weeklyKey === "string" ? parsed.weeklyKey : "",
@@ -1072,6 +1085,7 @@ export function goalProgress(
         pointfarmcap: false,
         junaidsprincess: false,
         frostyz: false,
+        gratefulape: false,
   },
 ) {
   return Math.min(goal.target, Math.max(0, goalValue(goal, tally, unlocked)));
@@ -1133,6 +1147,7 @@ export function goalDone(
         pointfarmcap: false,
         junaidsprincess: false,
         frostyz: false,
+        gratefulape: false,
   },
 ) {
   return goalValue(goal, tally, unlocked) >= goal.target;
@@ -1201,6 +1216,7 @@ export type AchievementSnapshot = {
   pointfarmcap: boolean;
   junaidsprincess: boolean;
   frostyz: boolean;
+  gratefulape: boolean;
   paid: string[];
   daily: Tally;
   weekly: Tally;
@@ -1264,6 +1280,7 @@ export function adoptServerAchievements(token: string, snap: AchievementSnapshot
     pointfarmcap: snap.pointfarmcap === true,
     junaidsprincess: snap.junaidsprincess === true,
     frostyz: snap.frostyz === true,
+    gratefulape: snap.gratefulape === true,
     claims: Array.isArray(snap.paid) ? snap.paid.filter((claim) => typeof claim === "string") : [],
     daily: snap.daily,
     weekly: snap.weekly,

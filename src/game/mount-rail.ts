@@ -216,7 +216,8 @@ type RunnerId =
   | "xmasapecat"
   | "pointfarmcap"
   | "junaidsprincess"
-  | "frostyz";
+  | "frostyz"
+  | "gratefulape";
 
 function meshyRunner(id: RunnerId) {
   return (
@@ -272,7 +273,8 @@ function meshyRunner(id: RunnerId) {
     id === "xmasapecat" ||
     id === "pointfarmcap" ||
     id === "junaidsprincess" ||
-    id === "frostyz"
+    id === "frostyz" ||
+    id === "gratefulape"
   );
 }
 
@@ -389,6 +391,7 @@ class RailWorld {
   private pointfarmcapUnlocked = false;
   private junaidsprincessUnlocked = false;
   private frostyzUnlocked = false;
+  private gratefulapeUnlocked = false;
   private kidsOn = false;
   private kidsDodge = false;
   private kidsMult = 1;
@@ -737,6 +740,9 @@ class RailWorld {
       },
       setFrostyzUnlocked: (unlocked) => {
         this.frostyzUnlocked = unlocked;
+      },
+      setGratefulapeUnlocked: (unlocked) => {
+        this.gratefulapeUnlocked = unlocked;
       },
       pause: () => this.freeze(),
       resume: () => this.beginCountdown(),
@@ -1111,6 +1117,7 @@ class RailWorld {
       { id: "pointfarmcap", name: "POINTFARMCAP", url: "/models/pointfarmcap.glb" },
       { id: "junaidsprincess", name: "JUNAIDSPRINCESS", url: "/models/junaidsprincess.glb" },
       { id: "frostyz", name: "FROSTYZ", url: "/models/frostyz.glb" },
+      { id: "gratefulape", name: "GRATEFULAPE", url: "/models/gratefulape.glb" },
     ];
     for (const spec of [...starters, ...rest]) this.runnerSpecs.set(spec.id, spec);
     for (const spec of starters) this.loadRunnerGltf(spec, this.runnerLoader, true);
@@ -1313,6 +1320,7 @@ class RailWorld {
     if (name === "POINTFARMCAP") return !this.pointfarmcapUnlocked;
     if (name === "JUNAIDSPRINCESS") return !this.junaidsprincessUnlocked;
     if (name === "FROSTYZ") return !this.frostyzUnlocked;
+    if (name === "GRATEFULAPE") return !this.gratefulapeUnlocked;
     return false;
   }
 
@@ -2541,6 +2549,7 @@ class RailWorld {
     if (name === "POINTFARMCAP") return "pointfarmcap";
     if (name === "JUNAIDSPRINCESS") return "junaidsprincess";
     if (name === "FROSTYZ") return "frostyz";
+    if (name === "GRATEFULAPE") return "gratefulape";
     return "gimbo";
   }
 
