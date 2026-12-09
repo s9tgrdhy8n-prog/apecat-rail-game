@@ -58,6 +58,7 @@ const RUNNERS = new Set<RunnerName>([
   "JUNAIDSPRINCESS",
   "FROSTYZ",
   "GRATEFULAPE",
+  "TJTHECREATOR",
 ]);
 
 const KEYS = new Set([
