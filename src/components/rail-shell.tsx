@@ -50,6 +50,7 @@ import {
   FROSTYZ_COST,
   GRATEFULAPE_COST,
   TJTHECREATOR_COST,
+  LAMPSHADE_COST,
   GOALS,
   KOKO_COST,
   OTTER_COST,
@@ -183,6 +184,7 @@ const RUNNERS: { name: RunnerName; src: string }[] = [
   { name: "FROSTYZ", src: "/brand/frostyz.jpg" },
   { name: "GRATEFULAPE", src: "/brand/gratefulape.jpg" },
   { name: "TJTHECREATOR", src: "/brand/tjthecreator.jpg" },
+  { name: "LAMPSHADE", src: "/brand/lampshade.jpg" },
 ];
 const KIDS_SPEEDS = [
   { id: "1", label: "1×", mult: 1 },
@@ -337,6 +339,7 @@ export function RailShell() {
   const [frostyzUnlocked, setFrostyzUnlocked] = useState(false);
   const [gratefulapeUnlocked, setGratefulapeUnlocked] = useState(false);
   const [tjthecreatorUnlocked, setTjthecreatorUnlocked] = useState(false);
+  const [lampshadeUnlocked, setLampshadeUnlocked] = useState(false);
   const [stats, setStats] = useState<RailStats | null>(null);
   const [nameDraft, setNameDraft] = useState("");
   const [password, setPassword] = useState("");
@@ -414,6 +417,7 @@ export function RailShell() {
   const frostyzRef = useRef(false);
   const gratefulapeRef = useRef(false);
   const tjthecreatorRef = useRef(false);
+  const lampshadeRef = useRef(false);
   const settle = useRef<Promise<unknown>>(Promise.resolve());
   const arming = useRef(false);
   const practiceRef = useRef(false);
@@ -615,6 +619,9 @@ export function RailShell() {
     setTjthecreatorUnlocked(save.tjthecreator);
     tjthecreatorRef.current = save.tjthecreator;
     apiRef.current?.setTjthecreatorUnlocked(save.tjthecreator);
+    setLampshadeUnlocked(save.lampshade);
+    lampshadeRef.current = save.lampshade;
+    apiRef.current?.setLampshadeUnlocked(save.lampshade);
     if (typeof res.fill === "number") setPickupFill(Math.max(0, Math.min(99, Math.floor(res.fill))));
     if (runSerial > 0) {
       const live = hudRef.current;
@@ -735,6 +742,8 @@ export function RailShell() {
     gratefulapeRef.current = false;
     setTjthecreatorUnlocked(false);
     tjthecreatorRef.current = false;
+    setLampshadeUnlocked(false);
+    lampshadeRef.current = false;
     void syncDiamonds({ data: { token: next } })
       .then((res) => {
         if (!res.daily) return;
@@ -1015,6 +1024,11 @@ export function RailShell() {
   }, [tjthecreatorUnlocked, hud.phase]);
 
   useEffect(() => {
+    lampshadeRef.current = lampshadeUnlocked;
+    apiRef.current?.setLampshadeUnlocked(lampshadeUnlocked);
+  }, [lampshadeUnlocked, hud.phase]);
+
+  useEffect(() => {
     if (hud.phase === "run") setJustEarned([]);
   }, [hud.phase]);
 
@@ -1156,7 +1170,8 @@ export function RailShell() {
       (hudRef.current.runner === "JUNAIDSPRINCESS" && !junaidsprincessRef.current) ||
       (hudRef.current.runner === "FROSTYZ" && !frostyzRef.current) ||
       (hudRef.current.runner === "GRATEFULAPE" && !gratefulapeRef.current) ||
-      (hudRef.current.runner === "TJTHECREATOR" && !tjthecreatorRef.current)
+      (hudRef.current.runner === "TJTHECREATOR" && !tjthecreatorRef.current) ||
+      (hudRef.current.runner === "LAMPSHADE" && !lampshadeRef.current)
     ) {
       apiRef.current?.start();
       return;
@@ -1374,6 +1389,7 @@ export function RailShell() {
         { name: "FROSTYZ" as const, seconds: 0 },
         { name: "GRATEFULAPE" as const, seconds: 0 },
         { name: "TJTHECREATOR" as const, seconds: 0 },
+        { name: "LAMPSHADE" as const, seconds: 0 },
       ],
     };
     void (async () => getStats({ data: { token } }))()
@@ -2078,6 +2094,13 @@ export function RailShell() {
     if (res?.ok && res.daily) applyWallet(token, res);
   }
 
+  async function onUnlockLampshade() {
+    if (!token || lampshadeUnlocked) return;
+    if ((ach?.skulls ?? 0) < LAMPSHADE_COST) return;
+    const res = await unlockRunner({ data: { token, runner: "LAMPSHADE" } }).catch(() => null);
+    if (res?.ok && res.daily) applyWallet(token, res);
+  }
+
   const pickScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -2147,6 +2170,7 @@ export function RailShell() {
     if (name === "FROSTYZ") return frostyzUnlocked;
     if (name === "GRATEFULAPE") return gratefulapeUnlocked;
     if (name === "TJTHECREATOR") return tjthecreatorUnlocked;
+    if (name === "LAMPSHADE") return lampshadeUnlocked;
     return false;
   }
 
@@ -2253,7 +2277,8 @@ export function RailShell() {
             (runner.name === "JUNAIDSPRINCESS" && !junaidsprincessUnlocked) ||
             (runner.name === "FROSTYZ" && !frostyzUnlocked) ||
             (runner.name === "GRATEFULAPE" && !gratefulapeUnlocked) ||
-            (runner.name === "TJTHECREATOR" && !tjthecreatorUnlocked);
+            (runner.name === "TJTHECREATOR" && !tjthecreatorUnlocked) ||
+            (runner.name === "LAMPSHADE" && !lampshadeUnlocked);
           const cost =
             runner.name === "KOKO"
               ? KOKO_COST
@@ -2361,7 +2386,9 @@ export function RailShell() {
                                                                                                                     ? GRATEFULAPE_COST
                                                                                                                     : runner.name === "TJTHECREATOR"
                                                                                                                       ? TJTHECREATOR_COST
-                                                                                                                      : PINKY_COST;
+                                                                                                                      : runner.name === "LAMPSHADE"
+                                                                                                                        ? LAMPSHADE_COST
+                                                                                                                        : PINKY_COST;
           return (
             <button
               key={runner.name}
@@ -2731,7 +2758,8 @@ export function RailShell() {
               (hud.runner === "JUNAIDSPRINCESS" && !junaidsprincessUnlocked) ||
               (hud.runner === "FROSTYZ" && !frostyzUnlocked) ||
               (hud.runner === "GRATEFULAPE" && !gratefulapeUnlocked) ||
-              (hud.runner === "TJTHECREATOR" && !tjthecreatorUnlocked)
+              (hud.runner === "TJTHECREATOR" && !tjthecreatorUnlocked) ||
+              (hud.runner === "LAMPSHADE" && !lampshadeUnlocked)
                 ? "Unlock for 169 Diamond Skulls."
                 : "Get the highest score. Don’t kiss the bears."}
             </p>
@@ -3097,6 +3125,11 @@ export function RailShell() {
                 {(ach?.skulls ?? 0) >= TJTHECREATOR_COST ? `Unlock ${runnerLabel("TJTHECREATOR")} · 169` : "Need 169 Diamond Skulls"}
               </button>
             ) : null}
+            {hud.runner === "LAMPSHADE" && !lampshadeUnlocked ? (
+              <button type="button" className="rail-stats-btn" onClick={onUnlockLampshade}>
+                {(ach?.skulls ?? 0) >= LAMPSHADE_COST ? `Unlock ${runnerLabel("LAMPSHADE")} · 169` : "Need 169 Diamond Skulls"}
+              </button>
+            ) : null}
             {mobile ? null : (
               <ul className="rail-hints">
               <li>
@@ -3121,7 +3154,7 @@ export function RailShell() {
             {displayBest > 0 ? <p className="rail-sub">Best {displayBest.toLocaleString()}</p> : null}
             <div className="rail-socials">
               <a className="rail-credit" href="https://x.com/ShadyLampX" target="_blank" rel="noreferrer">
-                <img src="/brand/shady-lamp.jpg" alt="Wizard bull with Ape the Cat" />
+                <img src="/brand/shady-lamp.jpg?v=lampshade" alt="Lamp Shade" />
                 <span>@ShadyLampX</span>
               </a>
               <div className="rail-credit">

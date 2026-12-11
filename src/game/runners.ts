@@ -59,6 +59,7 @@ const LABELS: Record<RunnerName, string> = {
   FROSTYZ: "Frostyz",
   GRATEFULAPE: "Grateful Ape",
   TJTHECREATOR: "TJ THE CREATOR",
+  LAMPSHADE: "Lamp Shade",
 };
 
 const HANDLES: Partial<Record<RunnerName, string>> = {
@@ -116,6 +117,7 @@ const HANDLES: Partial<Record<RunnerName, string>> = {
   FROSTYZ: "frostyz",
   GRATEFULAPE: "Gratefulape",
   TJTHECREATOR: "tjthecreator_",
+  LAMPSHADE: "shadylampx",
 };
 
 export function runnerLabel(name: RunnerName | string) {

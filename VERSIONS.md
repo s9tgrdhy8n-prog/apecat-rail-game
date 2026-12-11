@@ -72,6 +72,7 @@ The start menu reads `GAME_VERSION` in `src/game/version.ts`. On every productio
 | 1.42.0 | 2026-12-07 | Published to https://apecat-rail-game.com. Frostyz joins the runners after Junaid's Princess and unlocks for 169 Diamond Skulls. Frostyz’s X is @frostyz. Frostyz is the same size as Ape Cat. Button Press, Arcade Rush, Hyperdrive, and Button Press 2 join the playlist, and Button Press plays first. Finished Frostyz runs count in Stats and in The whole crew after unlock. |
 | 1.43.0 | 2026-12-08 | Published to https://apecat-rail-game.com. Grateful Ape joins the runners after Frostyz and unlocks for 169 Diamond Skulls. Grateful Ape’s X is @Gratefulape. Finished Grateful Ape runs count in Stats and in The whole crew after unlock. |
 | 1.44.0 | 2026-12-09 | Published to https://apecat-rail-game.com. TJ THE CREATOR joins the runners after Grateful Ape and unlocks for 169 Diamond Skulls. TJ THE CREATOR’s X is @tjthecreator_. Claim Rewards is open for 48 hours from this publish and adds 169 Diamond Skulls, including for accounts that already claimed an earlier drop. Finished TJ THE CREATOR runs count in Stats and in The whole crew after unlock. |
+| 1.45.0 | 2026-12-11 | Published to https://apecat-rail-game.com. Lamp Shade joins the runners after TJ THE CREATOR and unlocks for 169 Diamond Skulls. Lamp Shade’s X is @shadylampx. The @ShadyLampX picture on the menu is now Lamp Shade. Finished Lamp Shade runs count in Stats and in The whole crew after unlock. |
 
 ## 1.0.5 notes
 

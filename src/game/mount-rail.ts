@@ -218,7 +218,8 @@ type RunnerId =
   | "junaidsprincess"
   | "frostyz"
   | "gratefulape"
-  | "tjthecreator";
+  | "tjthecreator"
+  | "lampshade";
 
 function meshyRunner(id: RunnerId) {
   return (
@@ -276,7 +277,8 @@ function meshyRunner(id: RunnerId) {
     id === "junaidsprincess" ||
     id === "frostyz" ||
     id === "gratefulape" ||
-    id === "tjthecreator"
+    id === "tjthecreator" ||
+    id === "lampshade"
   );
 }
 
@@ -395,6 +397,7 @@ class RailWorld {
   private frostyzUnlocked = false;
   private gratefulapeUnlocked = false;
   private tjthecreatorUnlocked = false;
+  private lampshadeUnlocked = false;
   private kidsOn = false;
   private kidsDodge = false;
   private kidsMult = 1;
@@ -749,6 +752,9 @@ class RailWorld {
       },
       setTjthecreatorUnlocked: (unlocked) => {
         this.tjthecreatorUnlocked = unlocked;
+      },
+      setLampshadeUnlocked: (unlocked) => {
+        this.lampshadeUnlocked = unlocked;
       },
       pause: () => this.freeze(),
       resume: () => this.beginCountdown(),
@@ -1125,6 +1131,7 @@ class RailWorld {
       { id: "frostyz", name: "FROSTYZ", url: "/models/frostyz.glb" },
       { id: "gratefulape", name: "GRATEFULAPE", url: "/models/gratefulape.glb" },
       { id: "tjthecreator", name: "TJTHECREATOR", url: "/models/tjthecreator.glb" },
+      { id: "lampshade", name: "LAMPSHADE", url: "/models/lampshade.glb" },
     ];
     for (const spec of [...starters, ...rest]) this.runnerSpecs.set(spec.id, spec);
     for (const spec of starters) this.loadRunnerGltf(spec, this.runnerLoader, true);
@@ -1329,6 +1336,7 @@ class RailWorld {
     if (name === "FROSTYZ") return !this.frostyzUnlocked;
     if (name === "GRATEFULAPE") return !this.gratefulapeUnlocked;
     if (name === "TJTHECREATOR") return !this.tjthecreatorUnlocked;
+    if (name === "LAMPSHADE") return !this.lampshadeUnlocked;
     return false;
   }
 
@@ -2559,6 +2567,7 @@ class RailWorld {
     if (name === "FROSTYZ") return "frostyz";
     if (name === "GRATEFULAPE") return "gratefulape";
     if (name === "TJTHECREATOR") return "tjthecreator";
+    if (name === "LAMPSHADE") return "lampshade";
     return "gimbo";
   }
 
