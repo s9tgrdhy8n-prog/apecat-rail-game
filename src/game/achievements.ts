@@ -169,6 +169,9 @@ export const TJTHECREATOR_COST = 169;
 /** Diamond Skulls to unlock Lamp Shade for good. */
 export const LAMPSHADE_COST = 169;
 
+/** Diamond Skulls to unlock tropical for good. */
+export const TROPICAL_COST = 169;
+
 export type RunFacts = {
   score: number;
   meters: number;
@@ -268,6 +271,7 @@ export type AchievementSave = {
   gratefulape: boolean;
   tjthecreator: boolean;
   lampshade: boolean;
+  tropical: boolean;
   claims: string[];
   dailyKey: string;
   weeklyKey: string;
@@ -405,6 +409,7 @@ export const GOALS: Goal[] = [
         gratefulape: false,
         tjthecreator: false,
         lampshade: false,
+        tropical: false,
       }),
   },
   {
@@ -474,6 +479,7 @@ export type UnlockFlags = {
   gratefulape: boolean;
   tjthecreator: boolean;
   lampshade: boolean;
+  tropical: boolean;
 };
 
 /** Lowest finished-run count across the crew. Paid runners join after unlock. */
@@ -534,6 +540,7 @@ export function crewProgress(tally: Tally, unlocked: UnlockFlags) {
   if (unlocked.gratefulape) counts.push(tally.rides.GRATEFULAPE);
   if (unlocked.tjthecreator) counts.push(tally.rides.TJTHECREATOR);
   if (unlocked.lampshade) counts.push(tally.rides.LAMPSHADE);
+  if (unlocked.tropical) counts.push(tally.rides.TROPICAL);
   return Math.min(...counts);
 }
 
@@ -594,6 +601,7 @@ export function crewDetail(unlocked: UnlockFlags) {
   if (unlocked.gratefulape) bits.push(`30 as ${runnerLabel("GRATEFULAPE")}`);
   if (unlocked.tjthecreator) bits.push(`30 as ${runnerLabel("TJTHECREATOR")}`);
   if (unlocked.lampshade) bits.push(`30 as ${runnerLabel("LAMPSHADE")}`);
+  if (unlocked.tropical) bits.push(`30 as ${runnerLabel("TROPICAL")}`);
   return `Finish ${bits.slice(0, -1).join(", ")}, and ${bits[bits.length - 1]}.`;
 }
 
@@ -673,6 +681,7 @@ export function emptyTally(): Tally {
       GRATEFULAPE: 0,
       TJTHECREATOR: 0,
       LAMPSHADE: 0,
+      TROPICAL: 0,
     },
   };
 }
@@ -746,6 +755,7 @@ function freshSave(now = new Date()): AchievementSave {
         gratefulape: false,
         tjthecreator: false,
         lampshade: false,
+        tropical: false,
     claims: [],
     dailyKey: utcDay(now),
     weeklyKey: utcWeek(now),
@@ -822,7 +832,8 @@ function tallyFrom(raw: unknown): Tally {
           name === "FROSTYZ" ||
           name === "GRATEFULAPE" ||
           name === "TJTHECREATOR" ||
-          name === "LAMPSHADE",
+          name === "LAMPSHADE" ||
+          name === "TROPICAL",
       )
     : [];
   return {
@@ -900,6 +911,7 @@ function tallyFrom(raw: unknown): Tally {
       GRATEFULAPE: num(row.rides?.GRATEFULAPE),
       TJTHECREATOR: num(row.rides?.TJTHECREATOR),
       LAMPSHADE: num(row.rides?.LAMPSHADE),
+      TROPICAL: num(row.rides?.TROPICAL),
     },
   };
 }
@@ -980,6 +992,7 @@ function readRaw(token: string): AchievementSave {
       gratefulape: parsed.gratefulape === true,
       tjthecreator: parsed.tjthecreator === true,
       lampshade: parsed.lampshade === true,
+      tropical: parsed.tropical === true,
       claims: Array.isArray(parsed.claims) ? parsed.claims.filter((claim) => typeof claim === "string") : [],
       dailyKey: typeof parsed.dailyKey === "string" ? parsed.dailyKey : "",
       weeklyKey: typeof parsed.weeklyKey === "string" ? parsed.weeklyKey : "",
@@ -1114,6 +1127,7 @@ export function goalProgress(
         gratefulape: false,
         tjthecreator: false,
         lampshade: false,
+        tropical: false,
   },
 ) {
   return Math.min(goal.target, Math.max(0, goalValue(goal, tally, unlocked)));
@@ -1178,6 +1192,7 @@ export function goalDone(
         gratefulape: false,
         tjthecreator: false,
         lampshade: false,
+        tropical: false,
   },
 ) {
   return goalValue(goal, tally, unlocked) >= goal.target;
@@ -1249,6 +1264,7 @@ export type AchievementSnapshot = {
   gratefulape: boolean;
   tjthecreator: boolean;
   lampshade: boolean;
+  tropical: boolean;
   paid: string[];
   daily: Tally;
   weekly: Tally;
@@ -1315,6 +1331,7 @@ export function adoptServerAchievements(token: string, snap: AchievementSnapshot
     gratefulape: snap.gratefulape === true,
     tjthecreator: snap.tjthecreator === true,
     lampshade: snap.lampshade === true,
+    tropical: snap.tropical === true,
     claims: Array.isArray(snap.paid) ? snap.paid.filter((claim) => typeof claim === "string") : [],
     daily: snap.daily,
     weekly: snap.weekly,

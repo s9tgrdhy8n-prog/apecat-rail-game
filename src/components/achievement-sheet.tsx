@@ -77,6 +77,7 @@ function crewLine(tally: Tally, unlocked: UnlockFlags) {
   if (unlocked.gratefulape) parts.push(`${runnerLabel("GRATEFULAPE")} ${tally.rides.GRATEFULAPE}`);
   if (unlocked.tjthecreator) parts.push(`${runnerLabel("TJTHECREATOR")} ${tally.rides.TJTHECREATOR}`);
   if (unlocked.lampshade) parts.push(`${runnerLabel("LAMPSHADE")} ${tally.rides.LAMPSHADE}`);
+  if (unlocked.tropical) parts.push(`${runnerLabel("TROPICAL")} ${tally.rides.TROPICAL}`);
   return ` · ${parts.join(" · ")}`;
 }
 
@@ -189,6 +190,7 @@ export function AchievementSheet({
     gratefulape: save.gratefulape,
     tjthecreator: save.tjthecreator,
     lampshade: save.lampshade,
+    tropical: save.tropical,
   };
   const daily = GOALS.filter((goal) => goal.period === "daily");
   const weekly = GOALS.filter((goal) => goal.period === "weekly");
