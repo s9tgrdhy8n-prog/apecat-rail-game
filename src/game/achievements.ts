@@ -172,6 +172,9 @@ export const LAMPSHADE_COST = 169;
 /** Diamond Skulls to unlock tropical for good. */
 export const TROPICAL_COST = 169;
 
+/** Diamond Skulls to unlock Minister for good. */
+export const MINISTER_COST = 169;
+
 export type RunFacts = {
   score: number;
   meters: number;
@@ -272,6 +275,7 @@ export type AchievementSave = {
   tjthecreator: boolean;
   lampshade: boolean;
   tropical: boolean;
+  minister: boolean;
   claims: string[];
   dailyKey: string;
   weeklyKey: string;
@@ -410,6 +414,7 @@ export const GOALS: Goal[] = [
         tjthecreator: false,
         lampshade: false,
         tropical: false,
+        minister: false,
       }),
   },
   {
@@ -480,6 +485,7 @@ export type UnlockFlags = {
   tjthecreator: boolean;
   lampshade: boolean;
   tropical: boolean;
+  minister: boolean;
 };
 
 /** Lowest finished-run count across the crew. Paid runners join after unlock. */
@@ -541,6 +547,7 @@ export function crewProgress(tally: Tally, unlocked: UnlockFlags) {
   if (unlocked.tjthecreator) counts.push(tally.rides.TJTHECREATOR);
   if (unlocked.lampshade) counts.push(tally.rides.LAMPSHADE);
   if (unlocked.tropical) counts.push(tally.rides.TROPICAL);
+  if (unlocked.minister) counts.push(tally.rides.MINISTER);
   return Math.min(...counts);
 }
 
@@ -602,6 +609,7 @@ export function crewDetail(unlocked: UnlockFlags) {
   if (unlocked.tjthecreator) bits.push(`30 as ${runnerLabel("TJTHECREATOR")}`);
   if (unlocked.lampshade) bits.push(`30 as ${runnerLabel("LAMPSHADE")}`);
   if (unlocked.tropical) bits.push(`30 as ${runnerLabel("TROPICAL")}`);
+  if (unlocked.minister) bits.push(`30 as ${runnerLabel("MINISTER")}`);
   return `Finish ${bits.slice(0, -1).join(", ")}, and ${bits[bits.length - 1]}.`;
 }
 
@@ -682,6 +690,7 @@ export function emptyTally(): Tally {
       TJTHECREATOR: 0,
       LAMPSHADE: 0,
       TROPICAL: 0,
+      MINISTER: 0,
     },
   };
 }
@@ -756,6 +765,7 @@ function freshSave(now = new Date()): AchievementSave {
         tjthecreator: false,
         lampshade: false,
         tropical: false,
+        minister: false,
     claims: [],
     dailyKey: utcDay(now),
     weeklyKey: utcWeek(now),
@@ -833,7 +843,8 @@ function tallyFrom(raw: unknown): Tally {
           name === "GRATEFULAPE" ||
           name === "TJTHECREATOR" ||
           name === "LAMPSHADE" ||
-          name === "TROPICAL",
+          name === "TROPICAL" ||
+          name === "MINISTER",
       )
     : [];
   return {
@@ -912,6 +923,7 @@ function tallyFrom(raw: unknown): Tally {
       TJTHECREATOR: num(row.rides?.TJTHECREATOR),
       LAMPSHADE: num(row.rides?.LAMPSHADE),
       TROPICAL: num(row.rides?.TROPICAL),
+      MINISTER: num(row.rides?.MINISTER),
     },
   };
 }
@@ -993,6 +1005,7 @@ function readRaw(token: string): AchievementSave {
       tjthecreator: parsed.tjthecreator === true,
       lampshade: parsed.lampshade === true,
       tropical: parsed.tropical === true,
+      minister: parsed.minister === true,
       claims: Array.isArray(parsed.claims) ? parsed.claims.filter((claim) => typeof claim === "string") : [],
       dailyKey: typeof parsed.dailyKey === "string" ? parsed.dailyKey : "",
       weeklyKey: typeof parsed.weeklyKey === "string" ? parsed.weeklyKey : "",
@@ -1128,6 +1141,7 @@ export function goalProgress(
         tjthecreator: false,
         lampshade: false,
         tropical: false,
+        minister: false,
   },
 ) {
   return Math.min(goal.target, Math.max(0, goalValue(goal, tally, unlocked)));
@@ -1193,6 +1207,7 @@ export function goalDone(
         tjthecreator: false,
         lampshade: false,
         tropical: false,
+        minister: false,
   },
 ) {
   return goalValue(goal, tally, unlocked) >= goal.target;
@@ -1265,6 +1280,7 @@ export type AchievementSnapshot = {
   tjthecreator: boolean;
   lampshade: boolean;
   tropical: boolean;
+  minister: boolean;
   paid: string[];
   daily: Tally;
   weekly: Tally;
@@ -1332,6 +1348,7 @@ export function adoptServerAchievements(token: string, snap: AchievementSnapshot
     tjthecreator: snap.tjthecreator === true,
     lampshade: snap.lampshade === true,
     tropical: snap.tropical === true,
+    minister: snap.minister === true,
     claims: Array.isArray(snap.paid) ? snap.paid.filter((claim) => typeof claim === "string") : [],
     daily: snap.daily,
     weekly: snap.weekly,
