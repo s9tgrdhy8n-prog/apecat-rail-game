@@ -522,10 +522,11 @@ class RailWorld {
   private wallMats: THREE.MeshBasicMaterial[] = [];
   private wallUrls: string[] = [];
   private wallPending = new Set<number>();
-  private wallLoader = new THREE.TextureLoader();
+  private wallMiss = new Set<number>();
   private wallAniso = 1;
   private wallsKept = false;
-  private wallFetch: number[] = [];
+  private wallWait = 0;
+  private gpuWarm = false;
   private wallImages: (HTMLImageElement | null)[] = [];
   private wallReady: number[] = [];
   private portraits: { group: THREE.Group; pic: THREE.Mesh; z: number; side: number; image: number }[] = [];
@@ -1300,8 +1301,7 @@ class RailWorld {
     }
     this.activate(first.id, false);
     this.modelReady = true;
-    this.phase = "menu";
-    this.keepWalls();
+    this.openMenuIfReady();
     this.push(true);
   }
 
@@ -1756,59 +1756,115 @@ class RailWorld {
         group.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         this.scene.add(group);
         this.portraits.push({ group, pic, z, side, image });
-        this.ensureWallImage(image);
       }
     }
+    this.queueWalls();
   }
 
-  /** The frames already on screen load first. The rest wait until the menu is up. */
-  private ensureWallImage(index: number) {
-    const mat = this.wallMats[index];
-    const url = this.wallUrls[index];
-    if (!mat || !url || mat.map || this.wallPending.has(index)) return;
-    this.wallPending.add(index);
-    this.wallLoader.load(
-      url,
-      (tex) => {
-        this.wallPending.delete(index);
-        this.assignWall(index, tex);
-      },
-      undefined,
-      () => this.wallPending.delete(index),
-    );
-  }
-
-  /** Queue every wall picture once the menu is up. They stay loaded after that. */
-  private keepWalls() {
+  /** Start every wall picture while the loading screen is up. The run never uploads one. */
+  private queueWalls() {
     if (this.wallsKept || this.disposed) return;
     this.wallsKept = true;
-    this.wallFetch = this.wallUrls.map((_, index) => index);
+    this.wallWait = performance.now();
+    const seen = new Set<number>();
+    const order: number[] = [];
+    for (const portrait of this.portraits) {
+      if (seen.has(portrait.image)) continue;
+      seen.add(portrait.image);
+      order.push(portrait.image);
+    }
+    for (let i = 0; i < this.wallUrls.length; i += 1) {
+      if (!seen.has(i)) order.push(i);
+    }
+    for (const index of order) this.startWall(index);
   }
 
-  /** Decode and upload a couple of pictures per frame, then leave them in memory. */
-  private pumpWalls() {
-    const budget = this.phase === "run" || this.phase === "replay" ? 1 : 2;
-    let started = 0;
-    while (started < budget && this.wallFetch.length > 0) {
-      const index = this.wallFetch.shift();
-      if (index == null) break;
-      const url = this.wallUrls[index];
-      const mat = this.wallMats[index];
-      if (!url || !mat || mat.map || this.wallPending.has(index)) continue;
-      this.wallPending.add(index);
-      const img = new Image();
-      img.decoding = "async";
-      img.onload = () => {
-        this.wallPending.delete(index);
-        if (this.disposed) return;
+  private startWall(index: number) {
+    const url = this.wallUrls[index];
+    const mat = this.wallMats[index];
+    if (!url || !mat || mat.map || this.wallPending.has(index) || this.wallMiss.has(index)) return;
+    this.wallPending.add(index);
+    const img = new Image();
+    img.decoding = "async";
+    const fail = () => {
+      this.wallPending.delete(index);
+      this.wallMiss.add(index);
+    };
+    img.onload = () => {
+      const ready = () => {
+        if (this.disposed) {
+          this.wallPending.delete(index);
+          return;
+        }
         this.wallImages[index] = img;
         this.wallReady.push(index);
+        this.wallPending.delete(index);
       };
-      img.onerror = () => this.wallPending.delete(index);
-      img.src = url;
-      started += 1;
+      if (typeof img.decode === "function") img.decode().then(ready, ready);
+      else ready();
+    };
+    img.onerror = fail;
+    img.src = url;
+  }
+
+  private wallsDone() {
+    if (!this.wallsKept || this.wallReady.length > 0 || this.wallPending.size > 0) return false;
+    for (let i = 0; i < this.wallMats.length; i += 1) {
+      if (!this.wallMats[i]?.map && !this.wallMiss.has(i)) return false;
     }
-    for (let n = 0; n < budget && this.wallReady.length > 0; n += 1) {
+    return this.wallMats.length > 0;
+  }
+
+  private openMenuIfReady() {
+    if (!this.modelReady || this.phase !== "loading" || !this.wallsDone()) return;
+    if (!this.gpuWarm) {
+      this.gpuWarm = true;
+      this.warmGpu();
+    }
+    this.phase = "menu";
+    this.push(true);
+  }
+
+  /** Upload the pictures and compile the shaders while the loading screen is still up. */
+  private warmGpu() {
+    const renderer = this.renderer as THREE.WebGLRenderer & {
+      initTexture?: (texture: THREE.Texture) => void;
+      compile?: (scene: THREE.Object3D, camera: THREE.Camera) => unknown;
+    };
+    const seen = new Set<THREE.Texture>();
+    this.scene.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.material) return;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const mat of mats) {
+        if (!mat) continue;
+        for (const value of Object.values(mat)) {
+          const tex = value as THREE.Texture;
+          if (!tex?.isTexture || seen.has(tex)) continue;
+          seen.add(tex);
+          try {
+            renderer.initTexture?.(tex);
+          } catch {
+            // A picture that is not decoded yet is uploaded by pumpWalls.
+          }
+        }
+      }
+    });
+    try {
+      renderer.compile?.(this.scene, this.camera);
+    } catch {
+      // The menu still opens. A shader would compile on its first frame instead.
+    }
+  }
+
+  /** Upload a couple of decoded pictures per loading frame. Never during a run. */
+  private pumpWalls() {
+    if (this.disposed || this.phase === "run" || this.phase === "replay") return;
+    if (this.wallWait && this.wallPending.size > 0 && performance.now() - this.wallWait > 20000) {
+      for (const index of this.wallPending) this.wallMiss.add(index);
+      this.wallPending.clear();
+    }
+    for (let n = 0; n < 2 && this.wallReady.length > 0; n += 1) {
       const index = this.wallReady.shift();
       if (index == null) break;
       const img = this.wallImages[index];
@@ -1818,6 +1874,7 @@ class RailWorld {
       tex.needsUpdate = true;
       this.assignWall(index, tex);
     }
+    this.openMenuIfReady();
   }
 
   private assignWall(index: number, tex: THREE.Texture) {
@@ -1832,6 +1889,10 @@ class RailWorld {
     mat.map = tex;
     mat.color.set(0xffffff);
     mat.needsUpdate = true;
+    const renderer = this.renderer as THREE.WebGLRenderer & {
+      initTexture?: (texture: THREE.Texture) => void;
+    };
+    renderer.initTexture?.(tex);
     for (const portrait of this.portraits) {
       if (portrait.image === index) portrait.pic.material = mat;
     }
@@ -1875,8 +1936,7 @@ class RailWorld {
         if (front.z < 14) break;
         front.z = back.z - gap;
         front.image = this.pickPortrait(front.z);
-        const nextMat = this.wallMats[front.image];
-        if (nextMat?.map) front.pic.material = nextMat;
+        front.pic.material = this.wallMats[front.image]!;
         front.group.position.z = front.z;
       }
     }
