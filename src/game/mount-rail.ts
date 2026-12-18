@@ -517,6 +517,7 @@ class RailWorld {
   private stageWaiters = new Map<RunnerName, ((bundle: StageBundle) => void)[]>();
   private lightFx: { mat: THREE.MeshBasicMaterial; base: number; phase: number }[] = [];
   private tunnelLamps: { light: THREE.PointLight; base: number; phase: number }[] = [];
+  private nearLamps: number[] = [];
   private sconces: THREE.Object3D[] = [];
   private wallMats: THREE.MeshBasicMaterial[] = [];
   private wallUrls: string[] = [];
@@ -1653,6 +1654,31 @@ class RailWorld {
     runnerLight.position.set(0, 1.7, 0.8);
     this.rig.add(runnerLight);
     this.tunnelLamps.push({ light: runnerLight, base: 7, phase: 0 });
+    this.cullTunnelLights();
+  }
+
+  /** The shiny tunnel is shaded by every live point light. Keep the ones around the runner. */
+  private cullTunnelLights() {
+    const order = this.nearLamps;
+    order.length = 0;
+    for (let i = 0; i < this.tunnelLamps.length; i++) {
+      const lamp = this.tunnelLamps[i]!;
+      if (lamp.light.parent === this.rig) {
+        lamp.light.visible = true;
+        continue;
+      }
+      order.push(i);
+    }
+    order.sort((a, b) => this.lampDistance(a) - this.lampDistance(b));
+    for (let n = 0; n < order.length; n++) {
+      this.tunnelLamps[order[n]!]!.light.visible = n < 12;
+    }
+  }
+
+  private lampDistance(index: number) {
+    const light = this.tunnelLamps[index]!.light;
+    const z = (light.parent?.position.z ?? 0) + light.position.z;
+    return z > 10 ? z + 90 : Math.abs(z + 4);
   }
 
   private glowMat(color: number, opacity: number) {
@@ -3167,6 +3193,7 @@ class RailWorld {
     this.recycleTunnel();
     this.scrollPortraits();
     this.pumpWalls();
+    this.cullTunnelLights();
     this.updateCamera(dt);
 
     if (this.flashT > 0) {

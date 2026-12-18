@@ -78,6 +78,7 @@ The start menu reads `GAME_VERSION` in `src/game/version.ts`. On every productio
 | 1.48.0 | 2026-12-18 | Published to https://apecat-rail-game.com. Lamp's EYE joins the runners after Minister and unlocks for 169 Diamond Skulls. Mr. Black joins after Lamp's EYE and unlocks for 169 Diamond Skulls. Lamp's EYE’s X is @Shadylampx. Mr. Black’s X is @MrBlack4384. Claim Rewards is open for 48 hours from this publish and adds 169 Diamond Skulls, including for accounts that already claimed an earlier drop. Finished Lamp's EYE and Mr. Black runs count in Stats and in The whole crew after unlock. |
 | 1.49.0 | 2026-12-18 | Published to https://apecat-rail-game.com. The start menu glow is quieter so the menu stays smooth. The tunnel draws fewer pixels on a sharp screen. Only the runner on the rail is loaded, and wall pictures load for the frames that are showing. Coins and bears off to the side are skipped. Portraits scrolled off the menu wait to load. |
 | 1.50.0 | 2026-12-18 | Published to https://apecat-rail-game.com. Wall pictures load once the menu is up and stay loaded, so the run no longer swaps them in and out. The distance, score, coins, and power timers update on their own while the rest of the page stays still. |
+| 1.51.0 | 2026-12-18 | Published to https://apecat-rail-game.com. The run keeps the tunnel lights around the runner and turns off the ones buried in the fog, so a full window holds a smooth frame rate. The neon strips, wall pictures, and the lights beside the runner stay. |
 
 ## 1.0.5 notes
 
