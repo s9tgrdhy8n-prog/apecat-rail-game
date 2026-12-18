@@ -519,6 +519,10 @@ class RailWorld {
   private tunnelLamps: { light: THREE.PointLight; base: number; phase: number }[] = [];
   private sconces: THREE.Object3D[] = [];
   private wallMats: THREE.MeshBasicMaterial[] = [];
+  private wallUrls: string[] = [];
+  private wallPending = new Set<number>();
+  private wallLoader = new THREE.TextureLoader();
+  private wallAniso = 1;
   private portraits: { group: THREE.Group; pic: THREE.Mesh; z: number; side: number; image: number }[] = [];
   private portraitPicks = 0;
 
@@ -536,7 +540,7 @@ class RailWorld {
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: (window.devicePixelRatio || 1) <= 1,
       alpha: false,
       powerPreference: "high-performance",
     });
@@ -788,7 +792,10 @@ class RailWorld {
       whenRunner: (name, ready) => this.whenRunner(name, ready),
       holdStage: (on) => {
         this.stageHold = on;
-        if (!on) this.clockLast = -1;
+        if (!on) {
+          this.clockLast = -1;
+          this.releaseIdleRunners();
+        }
       },
       setPractice: (opts) => {
         this.kidsOn = opts.on;
@@ -913,7 +920,7 @@ class RailWorld {
   private resize = () => {
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, w < 800 ? 1.5 : 1.75);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / Math.max(1, h);
@@ -1076,6 +1083,8 @@ class RailWorld {
               this.activate(spec.id, announce);
               this.push(true);
               this.firePendingStart();
+            } else if (!gateMenu && this.modelReady) {
+              this.releaseIdleRunners();
             }
           }
         } catch {
@@ -1162,7 +1171,8 @@ class RailWorld {
       { id: "mrblack", name: "MRBLACK", url: "/models/mrblack.glb" },
     ];
     for (const spec of [...starters, ...rest]) this.runnerSpecs.set(spec.id, spec);
-    for (const spec of starters) this.loadRunnerGltf(spec, this.runnerLoader, true);
+    // Only the runner on the rail loads up front. The others wait until they are picked.
+    this.loadRunnerGltf(starters[0]!, this.runnerLoader, true);
   }
 
   /** One runner at a time. The rest stay out of the scene until someone picks them. */
@@ -1306,7 +1316,41 @@ class RailWorld {
       this.flash = runnerLabel(next.name);
       this.flashT = 0.8;
     }
+    this.releaseIdleRunners();
     this.push(true);
+  }
+
+  /** Drop every runner that is not on the rail. View Character keeps its source until the stage closes. */
+  private releaseIdleRunners() {
+    if (!this.modelReady || this.stageHold || this.stageWaiters.size > 0 || this.disposed) return;
+    for (const id of [...this.roster.keys()]) {
+      if (id !== this.runnerId) this.dropRunner(id);
+    }
+  }
+
+  private dropRunner(id: RunnerId) {
+    const runner = this.roster.get(id);
+    if (!runner) return;
+    runner.mixer.stopAllAction();
+    runner.model.removeFromParent();
+    runner.model.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry?.dispose();
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const mat of mats) {
+        if (!mat) continue;
+        for (const value of Object.values(mat)) {
+          const tex = value as THREE.Texture;
+          if (tex?.isTexture) tex.dispose();
+        }
+        mat.dispose();
+      }
+      const skinned = mesh as THREE.SkinnedMesh;
+      if (skinned.isSkinnedMesh) skinned.skeleton.dispose();
+    });
+    this.roster.delete(id);
+    this.runnerStarted.delete(id);
   }
 
   private lockedRunner(name: RunnerName) {
@@ -1652,19 +1696,9 @@ class RailWorld {
         "43m",
       ].map((name) => `/textures/walls/Ape_${name}.png`),
     ];
-    const loader = new THREE.TextureLoader();
-    const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-    this.wallMats = files.map((url) => {
-      const mat = new THREE.MeshBasicMaterial({ color: 0x241c16 });
-      loader.load(url, (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = anisotropy;
-        mat.map = tex;
-        mat.color.set(0xffffff);
-        mat.needsUpdate = true;
-      });
-      return mat;
-    });
+    this.wallUrls = files;
+    this.wallAniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    this.wallMats = files.map(() => new THREE.MeshBasicMaterial({ color: 0x241c16 }));
 
     const gold = new THREE.MeshBasicMaterial({ color: 0xe6b34d });
     const liner = new THREE.MeshBasicMaterial({ color: 0x140f0c });
@@ -1687,8 +1721,45 @@ class RailWorld {
         group.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         this.scene.add(group);
         this.portraits.push({ group, pic, z, side, image });
+        this.ensureWallImage(image);
       }
     }
+  }
+
+  /** Load a wall picture only while a frame is showing it. */
+  private ensureWallImage(index: number) {
+    const mat = this.wallMats[index];
+    const url = this.wallUrls[index];
+    if (!mat || !url || mat.map || this.wallPending.has(index)) return;
+    this.wallPending.add(index);
+    this.wallLoader.load(
+      url,
+      (tex) => {
+        this.wallPending.delete(index);
+        if (this.disposed || !this.portraits.some((portrait) => portrait.image === index)) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = this.wallAniso;
+        mat.map = tex;
+        mat.color.set(0xffffff);
+        mat.needsUpdate = true;
+      },
+      undefined,
+      () => this.wallPending.delete(index),
+    );
+  }
+
+  private releaseUnusedWalls() {
+    const used = new Set(this.portraits.map((portrait) => portrait.image));
+    this.wallMats.forEach((mat, index) => {
+      if (used.has(index) || !mat.map) return;
+      mat.map.dispose();
+      mat.map = null;
+      mat.color.set(0x241c16);
+      mat.needsUpdate = true;
+    });
   }
 
   private pickPortrait(z: number) {
@@ -1731,8 +1802,10 @@ class RailWorld {
         front.image = this.pickPortrait(front.z);
         front.pic.material = this.wallMats[front.image]!;
         front.group.position.z = front.z;
+        this.ensureWallImage(front.image);
       }
     }
+    this.releaseUnusedWalls();
   }
 
   private buildPools() {
@@ -1936,7 +2009,6 @@ class RailWorld {
         src.traverse((obj) => {
           const mesh = obj as THREE.Mesh;
           if (!mesh.isMesh) return;
-          mesh.frustumCulled = false;
           mesh.castShadow = false;
           const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           for (const mat of mats) {
@@ -1967,7 +2039,6 @@ class RailWorld {
           skull.scale.setScalar(s);
           skull.position.set(-center.x * s, -center.y * s, -center.z * s);
           const halo = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), haloMat);
-          halo.frustumCulled = false;
           group.add(halo, skull);
           const ent = this.makeEnt("power", group, 0.9, 0.7);
           ent.tag = spec.tag;
@@ -1996,7 +2067,6 @@ class RailWorld {
       src.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (!mesh.isMesh) return;
-        mesh.frustumCulled = false;
         mesh.castShadow = false;
         const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         for (const mat of mats) {
@@ -2017,10 +2087,6 @@ class RailWorld {
         const wall = src.clone(true);
         wall.scale.setScalar(s);
         wall.position.set(-center.x * s, -box.min.y * s, -center.z * s);
-        wall.traverse((obj) => {
-          const mesh = obj as THREE.Mesh;
-          if (mesh.isMesh) mesh.frustumCulled = false;
-        });
         spin.add(wall);
         group.add(spin);
         this.addBearNeon(group, 1.9, size.y * s, 0, depth);
@@ -2046,7 +2112,6 @@ class RailWorld {
       src.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (!mesh.isMesh) return;
-        mesh.frustumCulled = false;
         mesh.castShadow = false;
         const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         for (const mat of mats) {
@@ -2067,10 +2132,6 @@ class RailWorld {
         const wall = src.clone(true);
         wall.scale.setScalar(s);
         wall.position.set(-center.x * s, -box.min.y * s, -center.z * s);
-        wall.traverse((obj) => {
-          const mesh = obj as THREE.Mesh;
-          if (mesh.isMesh) mesh.frustumCulled = false;
-        });
         spin.add(wall);
         group.add(spin);
         this.addBearNeon(group, size.x * s, 0.82, 0, depth);
@@ -2083,10 +2144,6 @@ class RailWorld {
         const wall = src.clone(true);
         wall.scale.setScalar(s);
         wall.position.set(-center.x * s, -box.min.y * s + 1.28, -center.z * s);
-        wall.traverse((obj) => {
-          const mesh = obj as THREE.Mesh;
-          if (mesh.isMesh) mesh.frustumCulled = false;
-        });
         spin.add(wall);
         group.add(spin);
         this.addBearNeon(group, size.x * s, 0.82, 1.28, depth);
@@ -2105,7 +2162,6 @@ class RailWorld {
       src.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (!mesh.isMesh) return;
-        mesh.frustumCulled = false;
         mesh.castShadow = false;
       });
       const box = new THREE.Box3().setFromObject(src);
@@ -2124,15 +2180,10 @@ class RailWorld {
         const coin = src.clone(true);
         coin.scale.copy(scale);
         coin.position.set(-center.x * scale.x, -center.y * scale.y, -center.z * scale.z);
-        coin.traverse((obj) => {
-          const mesh = obj as THREE.Mesh;
-          if (mesh.isMesh) mesh.frustumCulled = false;
-        });
         const halo = new THREE.Mesh(new THREE.CircleGeometry(radius * 1.35, 28), this.coinHalo!);
         const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.028, 8, 28), this.coinRing!);
         const rim = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.16, 0.012, 6, 28), this.coinRing!);
         for (const glow of [halo, ring, rim]) {
-          glow.frustumCulled = false;
           if (thin === "y") glow.rotation.x = Math.PI / 2;
           else if (thin === "x") glow.rotation.y = Math.PI / 2;
           spin.add(glow);
@@ -2171,7 +2222,6 @@ class RailWorld {
     const bar = (mat: THREE.Material, w: number, h: number, x: number, y: number) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.04), mat);
       mesh.position.set(x, y, z);
-      mesh.frustumCulled = false;
       parent.add(mesh);
     };
     bar(this.neonCyan!, t, height + 0.18, -width * 0.54, mid);
@@ -2184,12 +2234,10 @@ class RailWorld {
     );
     halo.rotation.x = Math.PI / 2;
     halo.position.set(0, footY + 0.04, 0);
-    halo.frustumCulled = false;
     parent.add(halo);
     const crown = new THREE.Mesh(new THREE.TorusGeometry(width * 0.28, 0.018, 6, 20), this.neonMag!);
     crown.rotation.x = Math.PI / 2;
     crown.position.set(0, footY + height + 0.12, z * 0.3);
-    crown.frustumCulled = false;
     parent.add(crown);
   }
 

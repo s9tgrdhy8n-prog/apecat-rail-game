@@ -2506,7 +2506,7 @@ export function RailShell() {
               aria-pressed={runner.name === hud.runner}
               onClick={() => apiRef.current?.pick(runner.name)}
             >
-              <img src={runner.src} alt="" />
+              <img src={runner.src} alt="" loading="lazy" decoding="async" />
               <span>{runnerLabel(runner.name)}</span>
               {locked ? (
                 <em>

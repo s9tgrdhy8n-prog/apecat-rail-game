@@ -756,12 +756,7 @@
 .rail-menu .rail-title,
 .rail-menu .rail-title em {
   color: #7ef6ff;
-  text-shadow:
-    0 0 2px #fff,
-    0 0 10px #3dfff6,
-    0 0 24px #1aa8ff,
-    0 0 46px #2f6bff,
-    0 0 72px rgba(47, 107, 255, 0.72);
+  text-shadow: 0 0 8px rgba(61, 255, 246, 0.55);
 }
 
 .rail-lede {
@@ -779,27 +774,7 @@
   font-size: 1.35rem;
   line-height: 1.25;
   letter-spacing: -0.01em;
-  animation: rail-neon 1.6s ease-in-out infinite;
-}
-
-@keyframes rail-neon {
-  0%,
-  100% {
-    text-shadow:
-      0 0 2px #fff,
-      0 0 8px #ff7a18,
-      0 0 18px #ff4d00,
-      0 0 34px #ff2bd6,
-      0 0 58px rgba(255, 43, 214, 0.5);
-  }
-  50% {
-    text-shadow:
-      0 0 3px #fff,
-      0 0 12px #ffe14a,
-      0 0 28px #ff7a18,
-      0 0 48px #ff2bd6,
-      0 0 78px rgba(61, 255, 246, 0.45);
-  }
+  text-shadow: 0 0 6px rgba(255, 122, 24, 0.45);
 }
 
 .rail-lede span {
