@@ -221,7 +221,9 @@ type RunnerId =
   | "tjthecreator"
   | "lampshade"
   | "tropical"
-  | "minister";
+  | "minister"
+  | "lampeye"
+  | "mrblack";
 
 function meshyRunner(id: RunnerId) {
   return (
@@ -282,7 +284,9 @@ function meshyRunner(id: RunnerId) {
     id === "tjthecreator" ||
     id === "lampshade" ||
     id === "tropical" ||
-    id === "minister"
+    id === "minister" ||
+    id === "lampeye" ||
+    id === "mrblack"
   );
 }
 
@@ -404,6 +408,8 @@ class RailWorld {
   private lampshadeUnlocked = false;
   private tropicalUnlocked = false;
   private ministerUnlocked = false;
+  private lampeyeUnlocked = false;
+  private mrblackUnlocked = false;
   private kidsOn = false;
   private kidsDodge = false;
   private kidsMult = 1;
@@ -767,6 +773,12 @@ class RailWorld {
       },
       setMinisterUnlocked: (unlocked) => {
         this.ministerUnlocked = unlocked;
+      },
+      setLampeyeUnlocked: (unlocked) => {
+        this.lampeyeUnlocked = unlocked;
+      },
+      setMrblackUnlocked: (unlocked) => {
+        this.mrblackUnlocked = unlocked;
       },
       pause: () => this.freeze(),
       resume: () => this.beginCountdown(),
@@ -1146,6 +1158,8 @@ class RailWorld {
       { id: "lampshade", name: "LAMPSHADE", url: "/models/lampshade.glb" },
       { id: "tropical", name: "TROPICAL", url: "/models/tropical.glb" },
       { id: "minister", name: "MINISTER", url: "/models/minister.glb" },
+      { id: "lampeye", name: "LAMPEYE", url: "/models/lampeye.glb" },
+      { id: "mrblack", name: "MRBLACK", url: "/models/mrblack.glb" },
     ];
     for (const spec of [...starters, ...rest]) this.runnerSpecs.set(spec.id, spec);
     for (const spec of starters) this.loadRunnerGltf(spec, this.runnerLoader, true);
@@ -1353,6 +1367,8 @@ class RailWorld {
     if (name === "LAMPSHADE") return !this.lampshadeUnlocked;
     if (name === "TROPICAL") return !this.tropicalUnlocked;
     if (name === "MINISTER") return !this.ministerUnlocked;
+    if (name === "LAMPEYE") return !this.lampeyeUnlocked;
+    if (name === "MRBLACK") return !this.mrblackUnlocked;
     return false;
   }
 
@@ -2586,6 +2602,8 @@ class RailWorld {
     if (name === "LAMPSHADE") return "lampshade";
     if (name === "TROPICAL") return "tropical";
     if (name === "MINISTER") return "minister";
+    if (name === "LAMPEYE") return "lampeye";
+    if (name === "MRBLACK") return "mrblack";
     return "gimbo";
   }
 

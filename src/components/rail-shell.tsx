@@ -53,6 +53,8 @@ import {
   LAMPSHADE_COST,
   TROPICAL_COST,
   MINISTER_COST,
+  LAMPEYE_COST,
+  MRBLACK_COST,
   GOALS,
   KOKO_COST,
   OTTER_COST,
@@ -189,6 +191,8 @@ const RUNNERS: { name: RunnerName; src: string }[] = [
   { name: "LAMPSHADE", src: "/brand/lampshade.jpg" },
   { name: "TROPICAL", src: "/brand/tropical.jpg" },
   { name: "MINISTER", src: "/brand/minister.jpg" },
+  { name: "LAMPEYE", src: "/brand/lampeye.jpg" },
+  { name: "MRBLACK", src: "/brand/mrblack.jpg" },
 ];
 const KIDS_SPEEDS = [
   { id: "1", label: "1×", mult: 1 },
@@ -346,6 +350,8 @@ export function RailShell() {
   const [lampshadeUnlocked, setLampshadeUnlocked] = useState(false);
   const [tropicalUnlocked, setTropicalUnlocked] = useState(false);
   const [ministerUnlocked, setMinisterUnlocked] = useState(false);
+  const [lampeyeUnlocked, setLampeyeUnlocked] = useState(false);
+  const [mrblackUnlocked, setMrblackUnlocked] = useState(false);
   const [stats, setStats] = useState<RailStats | null>(null);
   const [nameDraft, setNameDraft] = useState("");
   const [password, setPassword] = useState("");
@@ -426,6 +432,8 @@ export function RailShell() {
   const lampshadeRef = useRef(false);
   const tropicalRef = useRef(false);
   const ministerRef = useRef(false);
+  const lampeyeRef = useRef(false);
+  const mrblackRef = useRef(false);
   const settle = useRef<Promise<unknown>>(Promise.resolve());
   const arming = useRef(false);
   const practiceRef = useRef(false);
@@ -636,6 +644,12 @@ export function RailShell() {
     setMinisterUnlocked(save.minister);
     ministerRef.current = save.minister;
     apiRef.current?.setMinisterUnlocked(save.minister);
+    setLampeyeUnlocked(save.lampeye);
+    lampeyeRef.current = save.lampeye;
+    apiRef.current?.setLampeyeUnlocked(save.lampeye);
+    setMrblackUnlocked(save.mrblack);
+    mrblackRef.current = save.mrblack;
+    apiRef.current?.setMrblackUnlocked(save.mrblack);
     if (typeof res.fill === "number") setPickupFill(Math.max(0, Math.min(99, Math.floor(res.fill))));
     if (runSerial > 0) {
       const live = hudRef.current;
@@ -762,6 +776,10 @@ export function RailShell() {
     tropicalRef.current = false;
     setMinisterUnlocked(false);
     ministerRef.current = false;
+    setLampeyeUnlocked(false);
+    lampeyeRef.current = false;
+    setMrblackUnlocked(false);
+    mrblackRef.current = false;
     void syncDiamonds({ data: { token: next } })
       .then((res) => {
         if (!res.daily) return;
@@ -1057,6 +1075,16 @@ export function RailShell() {
   }, [ministerUnlocked, hud.phase]);
 
   useEffect(() => {
+    lampeyeRef.current = lampeyeUnlocked;
+    apiRef.current?.setLampeyeUnlocked(lampeyeUnlocked);
+  }, [lampeyeUnlocked, hud.phase]);
+
+  useEffect(() => {
+    mrblackRef.current = mrblackUnlocked;
+    apiRef.current?.setMrblackUnlocked(mrblackUnlocked);
+  }, [mrblackUnlocked, hud.phase]);
+
+  useEffect(() => {
     if (hud.phase === "run") setJustEarned([]);
   }, [hud.phase]);
 
@@ -1201,7 +1229,9 @@ export function RailShell() {
       (hudRef.current.runner === "TJTHECREATOR" && !tjthecreatorRef.current) ||
       (hudRef.current.runner === "LAMPSHADE" && !lampshadeRef.current) ||
       (hudRef.current.runner === "TROPICAL" && !tropicalRef.current) ||
-      (hudRef.current.runner === "MINISTER" && !ministerRef.current)
+      (hudRef.current.runner === "MINISTER" && !ministerRef.current) ||
+      (hudRef.current.runner === "LAMPEYE" && !lampeyeRef.current) ||
+      (hudRef.current.runner === "MRBLACK" && !mrblackRef.current)
     ) {
       apiRef.current?.start();
       return;
@@ -1422,6 +1452,8 @@ export function RailShell() {
         { name: "LAMPSHADE" as const, seconds: 0 },
         { name: "TROPICAL" as const, seconds: 0 },
         { name: "MINISTER" as const, seconds: 0 },
+        { name: "LAMPEYE" as const, seconds: 0 },
+        { name: "MRBLACK" as const, seconds: 0 },
       ],
     };
     void (async () => getStats({ data: { token } }))()
@@ -2147,6 +2179,20 @@ export function RailShell() {
     if (res?.ok && res.daily) applyWallet(token, res);
   }
 
+  async function onUnlockLampeye() {
+    if (!token || lampeyeUnlocked) return;
+    if ((ach?.skulls ?? 0) < LAMPEYE_COST) return;
+    const res = await unlockRunner({ data: { token, runner: "LAMPEYE" } }).catch(() => null);
+    if (res?.ok && res.daily) applyWallet(token, res);
+  }
+
+  async function onUnlockMrblack() {
+    if (!token || mrblackUnlocked) return;
+    if ((ach?.skulls ?? 0) < MRBLACK_COST) return;
+    const res = await unlockRunner({ data: { token, runner: "MRBLACK" } }).catch(() => null);
+    if (res?.ok && res.daily) applyWallet(token, res);
+  }
+
   const pickScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -2219,6 +2265,8 @@ export function RailShell() {
     if (name === "LAMPSHADE") return lampshadeUnlocked;
     if (name === "TROPICAL") return tropicalUnlocked;
     if (name === "MINISTER") return ministerUnlocked;
+    if (name === "LAMPEYE") return lampeyeUnlocked;
+    if (name === "MRBLACK") return mrblackUnlocked;
     return false;
   }
 
@@ -2328,7 +2376,9 @@ export function RailShell() {
             (runner.name === "TJTHECREATOR" && !tjthecreatorUnlocked) ||
             (runner.name === "LAMPSHADE" && !lampshadeUnlocked) ||
             (runner.name === "TROPICAL" && !tropicalUnlocked) ||
-            (runner.name === "MINISTER" && !ministerUnlocked);
+            (runner.name === "MINISTER" && !ministerUnlocked) ||
+            (runner.name === "LAMPEYE" && !lampeyeUnlocked) ||
+            (runner.name === "MRBLACK" && !mrblackUnlocked);
           const cost =
             runner.name === "KOKO"
               ? KOKO_COST
@@ -2442,7 +2492,11 @@ export function RailShell() {
                                                                                                                           ? TROPICAL_COST
                                                                                                                           : runner.name === "MINISTER"
                                                                                                                             ? MINISTER_COST
-                                                                                                                            : PINKY_COST;
+                                                                                                                            : runner.name === "LAMPEYE"
+                                                                                                                              ? LAMPEYE_COST
+                                                                                                                              : runner.name === "MRBLACK"
+                                                                                                                                ? MRBLACK_COST
+                                                                                                                                : PINKY_COST;
           return (
             <button
               key={runner.name}
@@ -2815,7 +2869,9 @@ export function RailShell() {
               (hud.runner === "TJTHECREATOR" && !tjthecreatorUnlocked) ||
               (hud.runner === "LAMPSHADE" && !lampshadeUnlocked) ||
               (hud.runner === "TROPICAL" && !tropicalUnlocked) ||
-              (hud.runner === "MINISTER" && !ministerUnlocked)
+              (hud.runner === "MINISTER" && !ministerUnlocked) ||
+              (hud.runner === "LAMPEYE" && !lampeyeUnlocked) ||
+              (hud.runner === "MRBLACK" && !mrblackUnlocked)
                 ? "Unlock for 169 Diamond Skulls."
                 : "Get the highest score. Don’t kiss the bears."}
             </p>
@@ -3194,6 +3250,16 @@ export function RailShell() {
             {hud.runner === "MINISTER" && !ministerUnlocked ? (
               <button type="button" className="rail-stats-btn" onClick={onUnlockMinister}>
                 {(ach?.skulls ?? 0) >= MINISTER_COST ? `Unlock ${runnerLabel("MINISTER")} · 169` : "Need 169 Diamond Skulls"}
+              </button>
+            ) : null}
+            {hud.runner === "LAMPEYE" && !lampeyeUnlocked ? (
+              <button type="button" className="rail-stats-btn" onClick={onUnlockLampeye}>
+                {(ach?.skulls ?? 0) >= LAMPEYE_COST ? `Unlock ${runnerLabel("LAMPEYE")} · 169` : "Need 169 Diamond Skulls"}
+              </button>
+            ) : null}
+            {hud.runner === "MRBLACK" && !mrblackUnlocked ? (
+              <button type="button" className="rail-stats-btn" onClick={onUnlockMrblack}>
+                {(ach?.skulls ?? 0) >= MRBLACK_COST ? `Unlock ${runnerLabel("MRBLACK")} · 169` : "Need 169 Diamond Skulls"}
               </button>
             ) : null}
             {mobile ? null : (

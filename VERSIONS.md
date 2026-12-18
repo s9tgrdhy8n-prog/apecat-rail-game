@@ -75,6 +75,7 @@ The start menu reads `GAME_VERSION` in `src/game/version.ts`. On every productio
 | 1.45.0 | 2026-12-11 | Published to https://apecat-rail-game.com. Lamp Shade joins the runners after TJ THE CREATOR and unlocks for 169 Diamond Skulls. Lamp Shade’s X is @shadylampx. The @ShadyLampX picture on the menu is now Lamp Shade. Finished Lamp Shade runs count in Stats and in The whole crew after unlock. |
 | 1.46.0 | 2026-12-14 | Published to https://apecat-rail-game.com. tropical joins the runners after Lamp Shade and unlocks for 169 Diamond Skulls. tropical’s X is @tropicalvirtual. Finished tropical runs count in Stats and in The whole crew after unlock. |
 | 1.47.0 | 2026-12-15 | Published to https://apecat-rail-game.com. Minister joins the runners after tropical and unlocks for 169 Diamond Skulls. Minister’s X is @Ministerr. Finished Minister runs count in Stats and in The whole crew after unlock. |
+| 1.48.0 | 2026-12-18 | Published to https://apecat-rail-game.com. Lamp's EYE joins the runners after Minister and unlocks for 169 Diamond Skulls. Mr. Black joins after Lamp's EYE and unlocks for 169 Diamond Skulls. Lamp's EYE’s X is @Shadylampx. Mr. Black’s X is @MrBlack4384. Claim Rewards is open for 48 hours from this publish and adds 169 Diamond Skulls, including for accounts that already claimed an earlier drop. Finished Lamp's EYE and Mr. Black runs count in Stats and in The whole crew after unlock. |
 
 ## 1.0.5 notes
 

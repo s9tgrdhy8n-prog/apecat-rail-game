@@ -84,6 +84,8 @@ function grantRoster(api: RailApi, names: RunnerName[]) {
   api.setLampshadeUnlocked(has("LAMPSHADE"));
   api.setTropicalUnlocked(has("TROPICAL"));
   api.setMinisterUnlocked(has("MINISTER"));
+  api.setLampeyeUnlocked(has("LAMPEYE"));
+  api.setMrblackUnlocked(has("MRBLACK"));
 }
 
 type LobbyMsg = { t: "lobby"; name: string; runner: RunnerName; ready: boolean; round: number };

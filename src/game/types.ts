@@ -74,7 +74,9 @@ export type RunnerName =
   | "TJTHECREATOR"
   | "LAMPSHADE"
   | "TROPICAL"
-  | "MINISTER";
+  | "MINISTER"
+  | "LAMPEYE"
+  | "MRBLACK";
 
 export type Hud = {
   phase: Phase;
@@ -193,6 +195,8 @@ export type RailApi = {
   setLampshadeUnlocked: (unlocked: boolean) => void;
   setTropicalUnlocked: (unlocked: boolean) => void;
   setMinisterUnlocked: (unlocked: boolean) => void;
+  setLampeyeUnlocked: (unlocked: boolean) => void;
+  setMrblackUnlocked: (unlocked: boolean) => void;
   pause: () => void;
   resume: () => void;
   playReplay: (tape: GhostTape) => void;

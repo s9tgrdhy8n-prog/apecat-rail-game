@@ -79,6 +79,8 @@ function crewLine(tally: Tally, unlocked: UnlockFlags) {
   if (unlocked.lampshade) parts.push(`${runnerLabel("LAMPSHADE")} ${tally.rides.LAMPSHADE}`);
   if (unlocked.tropical) parts.push(`${runnerLabel("TROPICAL")} ${tally.rides.TROPICAL}`);
   if (unlocked.minister) parts.push(`${runnerLabel("MINISTER")} ${tally.rides.MINISTER}`);
+  if (unlocked.lampeye) parts.push(`${runnerLabel("LAMPEYE")} ${tally.rides.LAMPEYE}`);
+  if (unlocked.mrblack) parts.push(`${runnerLabel("MRBLACK")} ${tally.rides.MRBLACK}`);
   return ` · ${parts.join(" · ")}`;
 }
 
@@ -193,6 +195,8 @@ export function AchievementSheet({
     lampshade: save.lampshade,
     tropical: save.tropical,
     minister: save.minister,
+    lampeye: save.lampeye,
+    mrblack: save.mrblack,
   };
   const daily = GOALS.filter((goal) => goal.period === "daily");
   const weekly = GOALS.filter((goal) => goal.period === "weekly");
