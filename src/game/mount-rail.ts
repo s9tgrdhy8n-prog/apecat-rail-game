@@ -523,6 +523,10 @@ class RailWorld {
   private wallPending = new Set<number>();
   private wallLoader = new THREE.TextureLoader();
   private wallAniso = 1;
+  private wallsKept = false;
+  private wallFetch: number[] = [];
+  private wallImages: (HTMLImageElement | null)[] = [];
+  private wallReady: number[] = [];
   private portraits: { group: THREE.Group; pic: THREE.Mesh; z: number; side: number; image: number }[] = [];
   private portraitPicks = 0;
 
@@ -828,6 +832,10 @@ class RailWorld {
     window.visualViewport?.removeEventListener("resize", this.resize);
     this.sfx.stopMusic();
     if (window.__controlsTest) delete window.__controlsTest;
+    for (const mat of this.wallMats) {
+      mat.map?.dispose();
+      mat.dispose();
+    }
     this.renderer.dispose();
   }
 
@@ -1292,6 +1300,7 @@ class RailWorld {
     this.activate(first.id, false);
     this.modelReady = true;
     this.phase = "menu";
+    this.keepWalls();
     this.push(true);
   }
 
@@ -1726,7 +1735,7 @@ class RailWorld {
     }
   }
 
-  /** Load a wall picture only while a frame is showing it. */
+  /** The frames already on screen load first. The rest wait until the menu is up. */
   private ensureWallImage(index: number) {
     const mat = this.wallMats[index];
     const url = this.wallUrls[index];
@@ -1736,30 +1745,70 @@ class RailWorld {
       url,
       (tex) => {
         this.wallPending.delete(index);
-        if (this.disposed || !this.portraits.some((portrait) => portrait.image === index)) {
-          tex.dispose();
-          return;
-        }
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = this.wallAniso;
-        mat.map = tex;
-        mat.color.set(0xffffff);
-        mat.needsUpdate = true;
+        this.assignWall(index, tex);
       },
       undefined,
       () => this.wallPending.delete(index),
     );
   }
 
-  private releaseUnusedWalls() {
-    const used = new Set(this.portraits.map((portrait) => portrait.image));
-    this.wallMats.forEach((mat, index) => {
-      if (used.has(index) || !mat.map) return;
-      mat.map.dispose();
-      mat.map = null;
-      mat.color.set(0x241c16);
-      mat.needsUpdate = true;
-    });
+  /** Queue every wall picture once the menu is up. They stay loaded after that. */
+  private keepWalls() {
+    if (this.wallsKept || this.disposed) return;
+    this.wallsKept = true;
+    this.wallFetch = this.wallUrls.map((_, index) => index);
+  }
+
+  /** Decode and upload a couple of pictures per frame, then leave them in memory. */
+  private pumpWalls() {
+    const budget = this.phase === "run" || this.phase === "replay" ? 1 : 2;
+    let started = 0;
+    while (started < budget && this.wallFetch.length > 0) {
+      const index = this.wallFetch.shift();
+      if (index == null) break;
+      const url = this.wallUrls[index];
+      const mat = this.wallMats[index];
+      if (!url || !mat || mat.map || this.wallPending.has(index)) continue;
+      this.wallPending.add(index);
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        this.wallPending.delete(index);
+        if (this.disposed) return;
+        this.wallImages[index] = img;
+        this.wallReady.push(index);
+      };
+      img.onerror = () => this.wallPending.delete(index);
+      img.src = url;
+      started += 1;
+    }
+    for (let n = 0; n < budget && this.wallReady.length > 0; n += 1) {
+      const index = this.wallReady.shift();
+      if (index == null) break;
+      const img = this.wallImages[index];
+      const mat = this.wallMats[index];
+      if (!img || !mat || mat.map) continue;
+      const tex = new THREE.Texture(img);
+      tex.needsUpdate = true;
+      this.assignWall(index, tex);
+    }
+  }
+
+  private assignWall(index: number, tex: THREE.Texture) {
+    const mat = this.wallMats[index];
+    if (!mat || this.disposed) {
+      tex.dispose();
+      return;
+    }
+    if (mat.map && mat.map !== tex) mat.map.dispose();
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.wallAniso;
+    mat.map = tex;
+    mat.color.set(0xffffff);
+    mat.needsUpdate = true;
+    for (const portrait of this.portraits) {
+      if (portrait.image === index) portrait.pic.material = mat;
+    }
   }
 
   private pickPortrait(z: number) {
@@ -1800,12 +1849,11 @@ class RailWorld {
         if (front.z < 14) break;
         front.z = back.z - gap;
         front.image = this.pickPortrait(front.z);
-        front.pic.material = this.wallMats[front.image]!;
+        const nextMat = this.wallMats[front.image];
+        if (nextMat?.map) front.pic.material = nextMat;
         front.group.position.z = front.z;
-        this.ensureWallImage(front.image);
       }
     }
-    this.releaseUnusedWalls();
   }
 
   private buildPools() {
@@ -3118,6 +3166,7 @@ class RailWorld {
     this.layoutEnts();
     this.recycleTunnel();
     this.scrollPortraits();
+    this.pumpWalls();
     this.updateCamera(dt);
 
     if (this.flashT > 0) {

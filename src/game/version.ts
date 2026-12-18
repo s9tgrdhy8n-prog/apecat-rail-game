@@ -1,2 +1,2 @@
 /** major.minor.patch — bump in VERSIONS.md on every production publish. */
-export const GAME_VERSION = "1.49.0";
+export const GAME_VERSION = "1.50.0";

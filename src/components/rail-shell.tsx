@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Pause, Play, Bell, BellOff, Volume2, VolumeX, SkipForward } from "lucide-react";
 import { AchievementSheet } from "@/components/achievement-sheet";
 import {
@@ -261,6 +261,88 @@ function RunnerTimes({ rows }: { rows: { name: string; seconds: number }[] }) {
   );
 }
 
+const HUD_TICK = new Set<keyof Hud>([
+  "coins",
+  "meters",
+  "score",
+  "speed",
+  "seconds",
+  "magnetLeft",
+  "surgeLeft",
+]);
+
+function sameHudShell(a: Hud, b: Hud) {
+  for (const key of Object.keys(a) as (keyof Hud)[]) {
+    if (HUD_TICK.has(key)) continue;
+    if (a[key] !== b[key]) return false;
+  }
+  return true;
+}
+
+function RunFigures({
+  hud,
+  quiet,
+  onQuiet,
+  sink,
+}: {
+  hud: Hud;
+  quiet: boolean;
+  onQuiet: () => void;
+  sink: { current: (next: Hud) => void };
+}) {
+  const [live, setLive] = useState(hud);
+  sink.current = (next) => setLive(next);
+  useLayoutEffect(() => {
+    setLive(hud);
+  }, [hud]);
+  useLayoutEffect(() => {
+    return () => {
+      sink.current = () => {};
+    };
+  }, [sink]);
+  return (
+    <>
+      <div className="rail-stat rail-stat-coins" aria-label={`${live.coins} $APECAT COIN collected`}>
+        <img className="rail-coin-icon" src={COIN_ICON} alt="" />
+        <strong>{live.coins}</strong>
+      </div>
+      <div className="rail-stat rail-stat-mid">
+        <strong>{live.meters}m</strong>
+        <span>{live.score.toLocaleString()} pts</span>
+        <span className="rail-buff-row">
+          {live.buff ? (
+            <span className="rail-buffs">
+              {live.buff
+                .split(/\s+/)
+                .filter(Boolean)
+                .map((bit) => (
+                  <span
+                    key={bit}
+                    className="rail-buff"
+                    data-buff={bit.startsWith("x") ? "combo" : bit.toLowerCase()}
+                  >
+                    {bit}
+                    {bit === "MAGNET" && live.magnetLeft > 0 ? ` ${live.magnetLeft}` : ""}
+                    {bit === "SURGE" && live.surgeLeft > 0 ? ` ${live.surgeLeft}` : ""}
+                  </span>
+                ))}
+            </span>
+          ) : null}
+          <button
+            type="button"
+            className={quiet ? "rail-quiet is-on" : "rail-quiet"}
+            aria-pressed={quiet}
+            aria-label={quiet ? "Show collect notices" : "Hide collect notices"}
+            onClick={onQuiet}
+          >
+            {quiet ? <BellOff size={14} /> : <Bell size={14} />}
+          </button>
+        </span>
+      </div>
+    </>
+  );
+}
+
 export function RailShell() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const apiRef = useRef<RailApi | null>(null);
@@ -440,7 +522,18 @@ export function RailShell() {
   const practicePosted = useRef(new Set<number>());
   practiceRef.current = practice;
   const hudRef = useRef(hud);
-  hudRef.current = hud;
+  const shellHud = useRef(hud);
+  const figuresSink = useRef<(next: Hud) => void>(() => {});
+  const acceptHud = useRef<(next: Hud) => void>(() => {});
+  acceptHud.current = (next: Hud) => {
+    hudRef.current = next;
+    if (sameHudShell(shellHud.current, next)) {
+      figuresSink.current(next);
+      return;
+    }
+    shellHud.current = next;
+    setHud(next);
+  };
 
   useEffect(() => {
     const open = stage != null && hud.phase === "menu";
@@ -455,7 +548,7 @@ export function RailShell() {
     let dispose = () => {};
     void import("@/game/mount-rail").then(({ mountRail }) => {
       if (dead) return;
-      const handle = mountRail(canvas, setHud);
+      const handle = mountRail(canvas, (next) => acceptHud.current(next));
       apiRef.current = handle.api;
       setRailApi(handle.api);
       dispose = () => {
@@ -2660,43 +2753,7 @@ export function RailShell() {
 
       {showHud ? (
         <div className="rail-hud">
-          <div className="rail-stat rail-stat-coins" aria-label={`${hud.coins} $APECAT COIN collected`}>
-            <img className="rail-coin-icon" src={COIN_ICON} alt="" />
-            <strong>{hud.coins}</strong>
-          </div>
-          <div className="rail-stat rail-stat-mid">
-            <strong>{hud.meters}m</strong>
-            <span>{hud.score.toLocaleString()} pts</span>
-            <span className="rail-buff-row">
-                {hud.buff ? (
-                  <span className="rail-buffs">
-                    {hud.buff
-                      .split(/\s+/)
-                      .filter(Boolean)
-                      .map((bit) => (
-                        <span
-                          key={bit}
-                          className="rail-buff"
-                          data-buff={bit.startsWith("x") ? "combo" : bit.toLowerCase()}
-                        >
-                          {bit}
-                          {bit === "MAGNET" && hud.magnetLeft > 0 ? ` ${hud.magnetLeft}` : ""}
-                          {bit === "SURGE" && hud.surgeLeft > 0 ? ` ${hud.surgeLeft}` : ""}
-                        </span>
-                      ))}
-                  </span>
-                ) : null}
-                <button
-                  type="button"
-                  className={quiet ? "rail-quiet is-on" : "rail-quiet"}
-                  aria-pressed={quiet}
-                  aria-label={quiet ? "Show collect notices" : "Hide collect notices"}
-                  onClick={chooseQuiet}
-                >
-                  {quiet ? <BellOff size={14} /> : <Bell size={14} />}
-                </button>
-              </span>
-          </div>
+          <RunFigures hud={hud} quiet={quiet} onQuiet={chooseQuiet} sink={figuresSink} />
           <div className="rail-stat rail-stat-end">
             <span>Best</span>
             <strong>{displayBest.toLocaleString()}</strong>
